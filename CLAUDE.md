@@ -51,6 +51,11 @@ Show the owner the spec and preview images before anything is published.
 - Artwork: `art.js` (`ARTSRC`, base64 JPEG). Source images `art_*.jpg`.
 - Test hooks: `window.__PW` (go, startStage, weave, equip, ownId, give, data …).
 
+## Lore and story
+- Before writing any story, dialogue, character text, enemy lore or Identity flavour: read `docs/story_guide.md`.
+- Source lore (Indonesian notes from the owner): `docs/lore/` — see `docs/lore/README.md` for which file wins when they disagree.
+- Older design notes (some numbers outdated; the code wins): `docs/design_history/`.
+
 ## Design rules
 - Balancing rules A–G and guidelines 1–12: `docs/balancing_rules.md`. Every new skill or Identity must pass them.
 - Current skills and statuses: `docs/skills_reference.md`, `docs/status_reference.md` (generated — do not hand-edit).

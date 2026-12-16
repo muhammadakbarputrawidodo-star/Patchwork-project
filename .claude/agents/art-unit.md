@@ -20,4 +20,5 @@ For a new Identity `<ch>_<tag>`:
    Preview with `tools/shot_ico_us.py` (adapt the set key).
 6. Owner artwork (jpg/png/webp): resize to 1400 px wide JPEG, add it to `ARTSRC` in `art.js` with key `<identity_id>`,
    and tell the engine-unit the face position (x, y in the resized image) for card crops.
+Visual facts (uniform, Bobbin, Hollow looks, locations) are in `docs/lore/world_building_velmora.md` and `docs/story_guide.md`.
 Never draw copyrighted characters. Report back with the preview image paths.
