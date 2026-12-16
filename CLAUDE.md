@@ -60,4 +60,5 @@ Show the owner the spec and preview images before anything is published.
 - Balancing rules A–G and guidelines 1–12: `docs/balancing_rules.md`. Every new skill or Identity must pass them.
 - Current skills and statuses: `docs/skills_reference.md`, `docs/status_reference.md` (generated — do not hand-edit).
 - Identities only imitate a boss's look and style; bosses are obstacles, Identities help the team.
-- Keep the ink/chibi art style of existing sprites. No copyrighted characters.
+- Art: read `docs/art_guide.md` and compare with the sheets in `docs/art_refs/` (regenerate with `python3 tools/make_art_refs.py`).
+  Identity illustrations (gacha card / character detail) are drawn by the owner, never generated. No copyrighted characters.
