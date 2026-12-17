@@ -9,9 +9,9 @@ function buffs(u){return Object.keys(u.st).filter(k=>!ST[k].d&&!ST[k].mech)}
 function debuffs(u){return Object.keys(u.st).filter(k=>ST[k].d)}
 function steady(u){return u.res>=25}
 function shaken(u){return u.res<=-25}
-function headsPct(u){const b=u.side==='ally'?50+u.res:u.heads+Math.max(isBoss(u)?-25:RMIN,u.res);return Math.max(5,Math.min(95,b+(u.headsB||0)))}
+function headsPct(u){const b=u.side==='ally'?50+u.res:u.heads+Math.max(isBossLike(u)?-25:RMIN,u.res);return Math.max(5,Math.min(95,b+(u.headsB||0)))}
 // hard control: bosses never Panic; a unit that just recovered from Panic is immune for that turn
-function canPanic(t){return !!(t&&t.hp>0&&!isBoss(t)&&t.panicImm!==turn&&!t.panic)}
+function canPanic(t){return !!(t&&t.hp>0&&!isBossLike(t)&&t.panicImm!==turn&&!t.panic)}
 function doPanic(t){if(!canPanic(t))return 0;t.panic=1;pop(t,'PANIC','#ff5050');return 1}
 // boss replacement for Unbreakable Gate's Stun: cancel the boss's next unused skill slot this turn
 function bossCancel(t){const q=(t.slots||[]).filter(z=>!z.done).sort((a,b)=>b.spd-a.spd)[0];if(q){q.done=1;pop(t,'Slot cancelled','#d8d8e8')}}

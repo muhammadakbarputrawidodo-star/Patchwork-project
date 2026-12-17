@@ -28,6 +28,8 @@ function clashLabel(a,k,e){const p=predict(a,k,e);const wm=U.find(v=>v.key==='wm
 function draw(){c=MC;c.setTransform(R,0,0,R,0,0);c.fillStyle='#120808';c.fillRect(0,0,W,H);if(IMG.bg){camStep();drawWorldBG()}
  if(phase==='load'){c.fillStyle='#f4ead6';c.font=`28px ${FONT}`;c.textAlign='center';c.fillText('Loading…',W/2,H/2);return}
  const order=U.slice().sort((a,b)=>a.y-b.y);
+ // layers: status grids (under) -> unit sprites -> HP/Resolve rows -> slots, dashboard, popups
+ statusGrids(false);
  for(const u of order){const sh=u.shake>0?(Math.random()-.5)*10*u.shake:0;u.shake=Math.max(0,(u.shake||0)-.02);const k=u.k;const q=k/.92;
   c.save();if(u.hp<=0)c.globalAlpha=Math.max(0,(u.fade=(u.fade??1)-.02));
   c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(u.x,u.y+4,64*q,14*q,0,0,7);c.fill();c.strokeStyle='#e8642a';c.lineWidth=3;c.beginPath();c.ellipse(u.x,u.y+4,58*q,11*q,0,.1,Math.PI-.1);c.stroke();
@@ -35,8 +37,8 @@ function draw(){c=MC;c.setTransform(R,0,0,R,0,0);c.fillStyle='#120808';c.fillRec
   if(u.side==='enemy'){const im=IMG[u.pose]||IMG[u.img],sc=(u.scx||EDEF[u.kind].sc)*k/.72*.72;c.drawImage(im,u.x-560*sc+sh,u.y-640*sc,1000*sc,700*sc)}
   else if(atk)c.drawImage(atk,u.x-200*k+sh,u.y-280*k,420*k,300*k);
   else c.drawImage(IMG[u.key],u.x-130*k+sh,u.y-220*k,260*k,240*k);
-  c.restore();if(u.hp>0)under(u)}
- statusGrids(false);
+  c.restore()}
+ for(const u of order)if(u.hp>0)under(u);
  const plan=phase==='plan';
  // enemy skill slots: intent plates + red target arrows
  for(const es of enemySlots()){const e=es.u;const p=slotPos(es);const hv=drag&&hover===es;
@@ -95,12 +97,13 @@ function under(u){const q=Math.max(.8,u.k/.8);if(u.side==='enemy'){c.font=`bold 
  resOrb(u.x+60*q,u.y+4,15*Math.min(1.35,q),u.res);
  const x=u.x-45,y=u.y+18;c.fillStyle='rgba(0,0,0,.75)';c.fillRect(x,y,90,8);c.fillStyle=u.side==='ally'?'#5ad07a':'#e8443a';c.fillRect(x+1,y+1,88*u.hp/u.mhp,6);
 }
-// status grid under the HP bar. Drawn after every sprite so it is never hidden; units whose grid would run into the
-// dashboard (front row) use one wide row and are drawn on top of the dashboard edge.
+// status grid under the HP bar. Drawn BEFORE the unit sprites (sprites sit on top; icons may be partly hidden).
+// Front-row grids that run into the dashboard use one wide row; their part below the dashboard edge is redrawn
+// after the dashboard (clipped), so the dashboard never covers them and they never cover a sprite.
 function gridSpec(u){const L=stList(u);if(!L.length)return null;const sz=Math.round(36*Math.min(1.2,Math.max(.9,u.k/.72)));const y=u.y+29;const rows=Math.ceil(L.length/4);
  const low=y+rows*sz*1.08>438;return {L,y,sz,low,cols:low?Math.max(4,Math.min(5,L.length)):4,szz:low?Math.round(sz*.9):sz}}
-function statusGrids(low){for(const u of U){if(u.hp<=0)continue;const g=gridSpec(u);if(!g||g.low!==low)continue;const s=g.szz;
- drawStatusGrid(u.x,g.y,g.L,{size:s,cols:g.cols,gx:s*1.42,gy:s*1.06,align:'center',inner:1,ns:.54})}}
+function statusGrids(low){if(low){c.save();c.beginPath();c.rect(0,439,W,H-439);c.clip()}for(const u of U){if(u.hp<=0)continue;const g=gridSpec(u);if(!g||(low&&!g.low))continue;const s=g.szz;
+ drawStatusGrid(u.x,g.y,g.L,{size:s,cols:g.cols,gx:s*1.42,gy:s*1.06,align:'center',inner:1,ns:.54})}if(low)c.restore()}
 // status grid entries (Limbus layout: Potency bottom-left, Count bottom-right). Main debuffs first, then other debuffs, buffs, resources.
 const ST_NOP=['Stun','Seated','Encore','Taunt','Ward','Electroplate','Pledge'],ST_NOC=['Stun','Seated'];
 function stList(u){const ord=k=>{const K=STATUS_ICON_KIND[k];return K==='main'?0:ST[k].d?1:ST[k].mech?3:2};
@@ -110,7 +113,10 @@ function stList(u){const ord=k=>{const K=STATUS_ICON_KIND[k];return K==='main'?0
 function stTip(u,k){return k==='Charge'&&u.side==='ally'&&ST.Charge.tipA?ST.Charge.tipA:ST[k].tip}
 function stLabel(u,k){const e=u.st[k],s=ST[k];if(s.mech)return k+' '+e.p;if(ST_NOC.includes(k))return k;if(['Taunt','Ward','Electroplate','Pledge'].includes(k))return k+' (Count '+e.c+')';return k+' '+e.p+(s.pct?'%':'')+' (Count '+e.c+')'}
 function stIconURL(k){const id='si_'+k;if(!ICONURL[id])ICONURL[id]=url(statusIcon(k,64));return ICONURL[id]}
-function stRow(u,k){return `<div class="st"><img src="${stIconURL(k)}" style="width:40px;height:40px;vertical-align:-12px;margin-right:8px"><b>${esc(stLabel(u,k))}</b><br><span class="tip">${esc(stTip(u,k))}</span></div>`}
+// info panel row: the battle-grid icon (same sprite, Potency bottom-left, Count bottom-right) + label + tooltip
+function stBadgeURL(e){const id='sb_'+e.k+'|'+e.p+'|'+e.c;if(!ICONURL[id]){const S=64;ICONURL[id]=url(off(S,S+4,()=>drawStatusGrid(0,0,[e],{ctx:c,size:S,cols:1,gx:S,gy:S,align:'left',inner:1,ns:.5})))}return ICONURL[id]}
+function stRow(u,e){if(typeof e==='string')e=stList(u).find(z=>z.k===e)||{k:e,p:null,c:null};const k=e.k,pan=k==='Panic'&&!u.st.Panic;
+ return `<div class="st"><img src="${stBadgeURL(e)}" style="width:52px;height:55px;vertical-align:-16px;margin-right:10px"><b>${esc(pan?'Panic':stLabel(u,k))}</b><br><span class="tip">${esc(pan?(ST.Panic&&ST.Panic.tip||'Cannot act this turn.'):stTip(u,k))}</span></div>`}
 function hexPath(x,y,r){const p=new Path2D();for(let i=0;i<6;i++){const a=i/6*6.283+Math.PI/6;p.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}p.closePath();return p}
 function portrait(u,x,y,sl){const r=46,P=hexPath(x,y,r);c.save();c.fillStyle='#1a0e0c';c.fill(P);c.clip(P);c.drawImage(IMG['por_'+u.key],x-46,y-46,92,92);if(u.hp<=0){c.fillStyle='rgba(0,0,0,.7)';c.fillRect(x-50,y-50,100,100)}c.restore();
  const def=sl&&sl.def;c.lineWidth=8;c.strokeStyle=def?'#bfeaf6':'#e8642a';c.stroke(P);c.lineWidth=2;c.strokeStyle='#1a0e08';c.stroke(hexPath(x,y,r+4));

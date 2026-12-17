@@ -3,6 +3,14 @@
 Spec by balance-unit · 2026-12-17 · Status: **v2 DRAFT, owner answers applied, 2 small questions left (§k)**.
 No game code changed. Not published ("jangan update dulu").
 
+## v2.1 (owner feedback)
+
+- **Mini bosses = Hook-Hand Garrick (b4) and The Usher (b5)** (flag `miniBoss:1` in `EDEF`, helper `isBossLike()` = boss or mini boss). They follow the boss rules for hard control (no Stun/Seated/Panic; the §h boss replacements apply) and the Resolve Heads-penalty cap (−25). They are not the chapter boss: boss music and boss-only scripting (`isBoss`, jars, phase 2) stay Ossian-only. Their own enemy mechanics are unchanged (Garrick still Stuns himself when his Dynamo loses its Clash). This answers §k1.
+- **Mirror Twins:** a reflected player skill inflicts ⅓ Potency, Count 2 — confirmed (§k2).
+- **Last Laugh:** unchanged — confirmed.
+- **Baldric passive:** the Clash Win Fracture stays intercept-only — confirmed.
+- UI: the status grid sits in a band under the HP bar and never covers a unit sprite; overflow shows a "+k" chip (full list in the info panel). The info panel uses the same icons with Potency/Count.
+
 ## v2 changelog
 
 - **Q1 (corrected by owner):** enemies keep their **current** inflict amounts (Potency/Count as in the code today). They only move to the new trigger mechanics. The 3/6/8 + 1 Count standard is for **Identities only**. The v1 reduced enemy table and all HP compensation are dropped.
