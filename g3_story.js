@@ -281,11 +281,11 @@ function resultShow(){if(!RES){RES={t:TNOW,rw:null};const win=result==='VICTORY'
 function drawHubContent(){if(MODE==='menu')drawMenu();else if(MODE==='settings')drawSettings();else if(MODE==='chars')drawChars();else if(MODE==='char')drawChar();else if(MODE==='storage')drawStorage();else if(MODE==='loom')drawLoom();else if(MODE==='drive')drawDrive();else if(MODE==='idsel')drawIdSel();else if(MODE==='theater')drawTheater()}
 function drawScreens(){c=MC;c.setTransform(R,0,0,R,0,0);BTNS=[];TNOW=(performance.now()-T0)/1000;
  if(MODE==='boot'){c.fillStyle='#0c0606';c.fillRect(0,0,1280,720);c.fillStyle='#f4ead6';c.font=`28px ${FONT}`;c.textAlign='center';c.fillText('Loading…',640,360)}
- else if(MODE==='title')drawTitle();else if(isHub())drawHub(drawHubContent);else if(MODE==='stages')drawStages();else if(MODE==='settings')drawSettings();else if(MODE==='scene')drawScene();else if(MODE==='farm')drawFarm();else if(MODE==='weave')drawWeave();
- bgmTick(MODE)
+ else if(MODE==='title')drawTitle();else if(isHub())drawHub(drawHubContent);else if(MODE==='stages')drawStages();else if(MODE==='settings')drawSettings();else if(MODE==='scene')drawScene();else if(MODE==='farm')drawFarm();else if(MODE==='weave')drawWeave();else if(MODE==='char')drawChar();else if(MODE==='idsel')drawIdSel();
+ bgmTick(CHRET&&(MODE==='char'||MODE==='idsel')?'battle':MODE)
  drawToast();drawTrans()}
 cv.addEventListener('pointerup',e=>{if(TRANS)return;const p=pt(e);
- if(MODE==='battle'){if(result){for(let i=BTNS.length-1;i>=0;i--){const b=BTNS[i];if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){sfxClick();b.fn();return}}}return}
+ if(MODE==='battle'){if(result||phase==='loadout'){for(let i=BTNS.length-1;i>=0;i--){const b=BTNS[i];if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){sfxClick();b.fn();return}}}return}
  if(STDRAG)return;for(let i=BTNS.length-1;i>=0;i--){const b=BTNS[i];const q=b.loc?{x:(p.x-HX)/HS,y:p.y/HS}:p;if(q.x>b.x&&q.x<b.x+b.w&&q.y>b.y&&q.y<b.y+b.h){if(b.w<1200)sfxClick();b.fn();return}}
  if(MODE==='scene')sceneTap()});
 cv.addEventListener('pointermove',e=>{if(MODE!=='battle'){const p=pt(e);ptr.x=p.x;ptr.y=p.y}});

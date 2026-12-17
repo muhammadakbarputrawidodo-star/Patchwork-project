@@ -150,7 +150,7 @@ function eIcon(k){if(!ICONSALL[k])ICONSALL[k]=plateFor(SK[k].el);return ICONSALL
 // mimic: rebuild from the team's last attack
 function updMimic(){const m=SK.e_mimic,s=LASTA&&SK[LASTA];if(s){m.type=s.type;m.el=s.el;m.B=Math.max(1,s.B-2);m.C=s.C;m.nc=s.nc;m.unb=s.unb;m.src=s.n}else{Object.assign(m,{type:'blunt',el:'angin',B:2,C:1,nc:2,unb:null,src:null})}ICONSALL.e_mimic=plateFor(m.el)}
 function reflectable(k){const s=SK[k];if(!s||s.sup||s.def||s.ch==='en'||!['enemy','enemy2','enemies','random'].includes(s.tg))return false;
- return !['use','hit1','coin','win','kill','after','erupt','coinB'].some(h=>s[h]&&/'ally'|alive\('ally'\)|CH\[/.test(String(s[h])))}
+ return !['use','hit1','coin','win','kill','after','aa','sink','coinB'].some(h=>s[h]&&/'ally'|alive\('ally'\)|CH\[/.test(String(s[h])))}
 function pickEnemySkill(e,i=0){const d=EDEF[e.kind];
  if(i===0&&d.mirror&&turn>1&&LASTBY[d.orig]&&reflectable(LASTBY[d.orig])){e.reflect=1;return LASTBY[d.orig]}e.reflect=0;
  if(i===0&&e.ocNow){e.ocNow=0;return 'e_overcharge'}if(i===0&&e.encNow){e.encNow=0;return 'e_encore'}

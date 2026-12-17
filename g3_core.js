@@ -9,12 +9,21 @@ function buffs(u){return Object.keys(u.st).filter(k=>!ST[k].d&&!ST[k].mech)}
 function debuffs(u){return Object.keys(u.st).filter(k=>ST[k].d)}
 function steady(u){return u.res>=25}
 function shaken(u){return u.res<=-25}
-function headsPct(u){const b=u.side==='ally'?50+u.res:u.heads;return Math.max(5,Math.min(95,b+(u.headsB||0)))}
+function headsPct(u){const b=u.side==='ally'?50+u.res:u.heads+Math.max(isBoss(u)?-25:RMIN,u.res);return Math.max(5,Math.min(95,b+(u.headsB||0)))}
+// hard control: bosses never Panic; a unit that just recovered from Panic is immune for that turn
+function canPanic(t){return !!(t&&t.hp>0&&!isBoss(t)&&t.panicImm!==turn&&!t.panic)}
+function doPanic(t){if(!canPanic(t))return 0;t.panic=1;pop(t,'PANIC','#ff5050');return 1}
+// boss replacement for Unbreakable Gate's Stun: cancel the boss's next unused skill slot this turn
+function bossCancel(t){const q=(t.slots||[]).filter(z=>!z.done).sort((a,b)=>b.spd-a.spd)[0];if(q){q.done=1;pop(t,'Slot cancelled','#d8d8e8')}}
+// main-status inflict from an Identity skill ([After Attack]); a Mirror reflecting it inflicts 1/3 Potency (min 1), Count 2
+function ainf(s,t,k,p,cnt){if(!t||t.hp<=0)return;if(s&&s.side==='enemy'){p=Math.max(1,Math.floor(p/3));cnt=2}add(t,k,p,cnt,s)}
+// fixed damage from a status: ignores every modifier, Shield still absorbs it
+function fixDmg(u,d,col){if(u.hp<=0||d<=0)return 0;if(u.st.Shield){const a=Math.min(u.st.Shield.p,d);u.st.Shield.p-=a;d-=a;if(u.st.Shield.p<=0)delete u.st.Shield;if(a)pop(u,'-'+a+' Shield','#bfeaf6',1)}dmg(u,d,null,col);return d}
 function add(u,k,p,cnt,src){if(u.hp<=0)return;const s=ST[k];
  if(s.d&&u.st.Ward){u.st.Ward.c--;if(!u.st.Ward.c)delete u.st.Ward;pop(u,'Blocked','#f0d070');return}
- if(k==='Dread'&&u.key==='ps'&&u.side==='ally'&&eqId('ps')!=='ps_op')return;if(k==='Pledge'&&!isKeep(u))return;if(k==='Stun'&&u.stunImm)return;if(k==='Seated'&&(u.seatImm||u.st.Seated))return;
- const e=u.st[k];if(e){e.p=Math.min(s.pct?60:99,e.p+p);e.c=Math.min(99,e.c+cnt);if(e.c<=0)e.c=1}else{if(p<=0)return;u.st[k]={p,c:Math.max(1,cnt)}}if(['Bind','Haste','Seated'].includes(k)&&phase==='act')u.st[k].fresh=1;
- pop(u,k+' '+p,s.col,1)}
+ if(k==='Pledge'&&!isKeep(u))return;if(k==='Stun'&&u.stunImm)return;if(k==='Seated'&&(u.seatImm||u.st.Seated))return;
+ const e=u.st[k],c0=e?e.c:0;if(e){e.p=Math.min(s.pct?60:99,e.p+p);e.c=Math.min(99,e.c+cnt);if(e.c<=0)e.c=1}else{if(p<=0)return;u.st[k]={p:Math.min(s.pct?60:99,p),c:Math.min(99,Math.max(1,cnt))}}if(k==='Fracture')idFracCount(u,c0);if(['Bind','Haste','Seated'].includes(k)&&phase==='act')u.st[k].fresh=1;
+ pop(u,k+(p?' '+p:'')+(cnt>0&&s.kind==='trig'?' (+'+cnt+')':''),s.col,1)}
 function pop(u,t,col,small){pops.push({x:u.x+(Math.random()*40-20),y:u.y-150-pops.filter(p=>p.u===u&&p.age<.4).length*22,t,col,age:0,small,u})}
 function lg(t){log.push(t);if(window.LGALL)LGALL.push(turn+": "+t);if(log.length>5)log.shift()}
 function gainRes(u,n){if(u.hp<=0)return;const o=u.res;u.res=Math.max(RMIN,Math.min(RMAX,u.res+n));if(u.res!==o)pop(u,(n>0?'+':'')+(u.res-o)+' Resolve',n>0?'#8ab8ff':'#b080ff',1)}
@@ -23,18 +32,20 @@ const WEAK={en:{type:{blunt:1.5},el:{air:1.3,api:.7}}};
 function dmgMult(s,t,sk){let m=1;if(t.wk){m*=t.wk.type[sk.type]||1;m*=t.wk.el[sk.el]||1}
  m*=1+pot(s,'Strength')/100-pot(s,'Weakness')/100;m*=1+pot(t,'Fragile')/100-pot(t,'Protection')/100;return Math.max(.1,m)}
 // one coin landing on a target
-function coinHit(s,t,sk,x,power,bonus,cracked){const res={dmg:0,killed:0,erupt:0};if(t.hp<=0)return res;
+function coinHit(s,t,sk,x,power,bonus,cracked){const res={dmg:0,killed:0,sank:0};if(t.hp<=0)return res;
  let m=dmgMult(s,t,sk)*(1+bonus)*(1+lvDmgMod(offLv(s,sk),defLv(t)));if(cracked&&!s.fullCrack)m*=.5;
  let crit=0;if(s.st.Poise&&Math.random()<pot(s,'Poise')*.05){crit=1;m*=1.5;s.st.Poise.c--;if(!s.st.Poise.c)delete s.st.Poise}
- let d=Math.max(1,Math.round(power*m));if(t.st.Fracture){d+=t.st.Fracture.p;t.st.Fracture.c--;if(!t.st.Fracture.c)delete t.st.Fracture}
+ let d=Math.max(1,Math.round(power*m));
  if(t.st.Shield){const a=Math.min(t.st.Shield.p,d);t.st.Shield.p-=a;d-=a;if(t.st.Shield.p<=0)delete t.st.Shield;if(a)pop(t,'-'+a+' Shield','#bfeaf6',1)}
  dmg(t,d,s,crit?'#ffe060':'#fff',crit);res.dmg=d;
- if(t.st.Dread&&t.hp>0){t.st.Dread.c--;if(t.st.Dread.c<=0){const p=t.st.Dread.p;delete t.st.Dread;res.erupt=1;pop(t,'Dread erupts','#b070e0');dmg(t,p*2,null,'#c090ff');loseRes(t,10);
-   const w=U.find(v=>v.key==='wm'&&v.hp>0);if(w&&t.side==='enemy')add(w,'Poise',1,1,w)}}
+ // status triggers on the target, after the coin's damage (Limbus order)
+ if(t.st.Fracture&&t.hp>0){const f=t.st.Fracture;fixDmg(t,f.p,ST.Fracture.col);if(--f.c<=0)delete t.st.Fracture}
+ if(t.st.Dread&&t.hp>0){const q=t.st.Dread,r0=t.res;let hurt=0;if(t.res<=RMIN){fixDmg(t,q.p,'#c090ff');hurt=1}else if(!t.st.Inspired)loseRes(t,q.p);if(--q.c<=0)delete t.st.Dread;
+  if(r0>RMIN&&t.res<=RMIN)res.sank=1;if(t.side==='enemy'&&(hurt||res.sank))idDreadHit(t)}
  if(t.hp<=0)res.killed=1;return res}
 function dmg(u,d,src,col='#fff',big){if(u.hp<=0||d<=0)return;if(window.DBG)DBG.push([src?src.n:'-',u.n,d]);u.hp=Math.max(0,u.hp-d);u.shake=.3;pops.push({x:u.x+(Math.random()*30-15),y:u.y-120,t:'-'+d,col,age:0,big:big?1.4:1,u});
  if(u.hp<=0){lg(u.n+' is defeated.');if(u.side==='ally')for(const a of alive('ally'))loseRes(a,10);else{for(const a of alive('enemy'))loseRes(a,10);if(u.orig){const o=U.find(v=>v.key===u.orig&&v.hp>0);if(o){add(o,'Fragile',10,1,u);pop(u,'Shatter!','#e8f4ff')}}}}
- else if(u.side==='ally'&&u.key!=='bd'&&eqId('bd')!=='bd_gk'&&!heroUsed&&u.hp<u.mhp*.25){const b=U.find(v=>v.key==='bd'&&v.hp>0);if(b){heroUsed=1;heroGuard=u;lg('The Hero Who Came: Baldric will guard '+u.n+'.');pop(b,'Hero!','#fff0a0')}}}
+ else if(u.side==='ally')idHurt(u);if(u.hp>0&&u.side==='ally'&&u.key!=='bd'&&eqId('bd')!=='bd_gk'&&!heroUsed&&u.hp<u.mhp*.25){const b=U.find(v=>v.key==='bd'&&v.hp>0);if(b){heroUsed=1;heroGuard=u;lg('The Hero Who Came: Baldric will guard '+u.n+'.');pop(b,'Hero!','#fff0a0')}}}
 function newX(){return{clashP:0,coinP:0,baseP:0,cb:[0,0,0,0,0],heads:[],hitList:[],first:new Set()}}
 function mkCoins(sk,allUnb){const n=sk.nc;return Array.from({length:n},(_,i)=>({unb:allUnb||sk.unb==='all'||(sk.unb||[]).includes(i),st:'ok',face:null}))}
 function keyOf(sk){return Object.keys(SK).find(q=>SK[q]===sk)}
@@ -45,6 +56,7 @@ function targetsFor(s,sk,t){const foe=s.side==='ally'?'enemy':'ally';if(sk.tg===
 // coins strike (after a won clash, unopposed, or cracked strike-back)
 async function strike(s,sk,x,coins,tgList,bn){let h=0;const kills=[];const allT=[];
  for(let i=0;i<coins.length;i++){const cn=coins[i];if(cn.st==='broken')continue;if(s.hp<=0)break;
+  if(s.st.Bleed){const b=s.st.Bleed;fixDmg(s,b.p,'#ff4a5a');if(--b.c<=0)delete s.st.Bleed;if(s.hp<=0)break}
   sfxCoin(1);const hd=Math.random()*100<headsPct(s);cn.face=hd?'H':'T';const cracked=cn.st==='cracked';if(hd)h++;
   const power=sk.B+x.baseP+(sk.C+x.coinP)*h;if(bn)bn.power=power;
   const ts=sk.tg==='random'?[pick(alive(s.side==='ally'?'enemy':'ally'))].filter(Boolean):tgList.filter(t=>t&&t.hp>0);
@@ -52,10 +64,11 @@ async function strike(s,sk,x,coins,tgList,bn){let h=0;const kills=[];const allT=
   for(const t of ts){if(t.hp<=0)continue;if(!x.first.has(t)){x.first.add(t);idFirstHit(s,t);if(sk.hit1)sk.hit1(s,t,x)}
    const bonus=(x.cb[i]||0)+(sk.coinB?sk.coinB(s,t,x,i,hd&&!cracked):0);
    const r=coinHit(s,t,sk,x,power,bonus,cracked);FXS.push({kind:'hit',el:sk.el,type:sk.type,u:t,age:0,dur:.6,sd:1+Math.random()*1e6|0,big:power>=8});x.hitList.push(t);allT.push(t);
-   if(sk.coin)sk.coin(s,t,x,i,hd&&!cracked);if(r.erupt&&sk.erupt)sk.erupt(s,t,x);if(r.killed)kills.push(t)}
+   if(r.sank&&sk.sink)sk.sink(s,t,x);if(sk.coin)sk.coin(s,t,x,i,hd&&!cracked);idCoinHit(s,t);if(r.killed)kills.push(t)}
   x.heads.push(hd);await sleep(360)}
+ if(sk.aa)for(const t of new Set(allT))sk.aa(s,t,x);
  if(sk.after)sk.after(s,x);
- for(const t of kills){if(sk.kill)sk.kill(s,t,x);if(s.side==='ally')gainRes(s,10)}
+ for(const t of kills){if(sk.kill)sk.kill(s,t,x);gainRes(s,10)}
  if(s.key==='ps'&&x.heads.length&&x.heads.every(v=>!v)){if(eqId('ps')!=='ps_op')gainRes(s,8)}
  if(s.cueBy&&allT.length){s.cueHit=1}
  return allT}
@@ -81,9 +94,9 @@ async function clash(A,Bs){// A,Bs: {u,sk,x,coins,role}
  if(!okCoins(A)&&!okCoins(Bs))return {W:null};
  const W=okCoins(A)?A:Bs,L=W===A?Bs:A;
  pop(W.u,'Clash Win','#f0d070');
- if(W.u.side==='ally')gainRes(W.u,10);
+ gainRes(W.u,10);
  if(W.u.cueBy){add(W.u.cueBy,'Poise',2,1,W.u.cueBy);W.u.cueBy=null}
- if(W.hero)add(L.u,'Fracture',3,2,W.u)
+ if(W.hero&&eqId('bd')==='bd_base')add(L.u,'Fracture',3,1,W.u);idClashWin(W.u)
  if(W.sk.win)W.sk.win(W.u,L.u,W.x);
  if(L.sk.lose)L.sk.lose(L.u,W.u,L.x);enemyLostClash(L.u);
  // outcomes by role

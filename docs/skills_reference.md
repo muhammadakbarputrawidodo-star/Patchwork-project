@@ -10,16 +10,16 @@ HP 66 + 3/lv · Defense mod +2 · Speed 2–5 · Elements Tanah / Es / Cahaya
 
 **Passive · The Hero Who Came**
 
-- Once per battle, when an ally drops below 25% HP, this unit intercepts the next enemy skill aimed at that ally, whatever the Speed, and Clashes with it. This unit gains Strength 20% (2 turn).
-- If this unit has Shield when it intercepts, all of its coins are Unbreakable for that Clash.
-- [Clash Win] The attacker gains Fracture 3 (Count 2).
+- Once per battle, when an ally drops below 25% HP, this unit intercepts the next enemy skill aimed at that ally, whatever the Speed, and Clashes with it. If this unit has Shield, all of its coins are Unbreakable for that Clash.
+- [Clash Win] When this unit wins that intercept Clash, inflict 3 Fracture and +1 Fracture Count on the opponent.
+- Once per turn, when this unit wins a Clash while it has Taunt, the ally with the lowest HP gains Shield 5 (1 turn).
 
 
 | Slot | Skill | Type · Element | Base / Coin / Coins | Unbreakable | Effects |
 |---|---|---|---|---|---|
-| Skill 1 | Shoulder Check (`shoulder_check`) | blunt · Tanah | 3 / +3 / 2 | – | [On Hit] Inflict Fracture 2 (Count 2). [On Use] If this unit has Shield, Clash Power +2. |
+| Skill 1 | Shoulder Check (`shoulder_check`) | blunt · Tanah | 3 / +3 / 2 | – | [After Attack] Inflict 3 Fracture and +1 Fracture Count. [On Use] If this unit has Shield, Clash Power +2. |
 | Skill 2 | Shieldwall (`shieldwall`) | blunt · Es | – / +– / – | – | All allies gain Shield 12. This unit gains Taunt (1 turn). Allies below 50% HP also gain Protection 15% (1 turn). If this unit's Resolve is Steady, Cracked coins of all allies deal full damage this turn. |
-| Skill 3 | Unbreakable Gate (`unbreakable_gate`) | blunt · Cahaya | 5 / +3 / 4 | all | [On Hit] Inflict Stun. All allies gain Protection 30% (2 turn). [On Use] If the target has Fracture 3+, consume all Fracture. Coin Power +1 for every 2 Potency consumed (max +3). [On Use] If an ally is below 25% HP, Clash Power +4 and this unit gains Taunt (2 turn). [On Kill] All allies gain Resolve +10. |
+| Skill 3 | Unbreakable Gate (`unbreakable_gate`) | blunt · Cahaya | 5 / +3 / 4 | all | [On Use] If the target has Fracture, consume it all: Coin Power +1 for every 4 Potency consumed (max +2). [On Hit] Inflict Stun. Bosses: instead, cancel the boss's next unused skill slot this turn and inflict +2 Fracture Count (once per skill). All allies gain Protection 30% (2 turn). [After Attack] Inflict 8 Fracture and +1 Fracture Count. [On Use] If an ally is below 25% HP, Clash Power +4 and this unit gains Taunt (2 turn). [On Kill] All allies gain Resolve +10. |
 | Defense | Iron Bulwark (`bd_guard`) | guard · Tanah | 6 / +6 / 1 | – | Defense · Guard. Clashes with the first enemy skill aimed at this unit this turn. [Clash Win] The attack is blocked completely. [Clash Lose] Gain Shield equal to this skill's final Clash Power before the attack lands. |
 
 ## Keepsake Doorman Baldric (★★, `bd_gk`)
@@ -30,13 +30,15 @@ HP 70 + 3.1/lv · Defense mod +2 · Speed 2–4 · Elements Petir / Api / Cahaya
 **Passive · Doorman's Duty**
 
 - At the start of every turn, gain Charge +1.
+- When an ally gains Charge from Electroplate, that ally also gains Shield 4 (1 turn).
+- At the end of the turn, every enemy that has both Electroplate and Fracture gains +1 Fracture Count.
 
 
 | Slot | Skill | Type · Element | Base / Coin / Coins | Unbreakable | Effects |
 |---|---|---|---|---|---|
-| Skill 1 | Live-Wire Gaff (`gk_live_wire`) | slash · Petir | 3 / +4 / 2 | – | [On Use] Spend 1 Charge: Coin Power +1. [On Use] If the target has 3+ Fracture, Clash Power +1. [On Hit] Inflict Fracture 1. [Coin 2] Inflict Electroplate 1 (Count 1). |
-| Skill 2 | Knuckle Dynamo (`gk_knuckle_dynamo`) | blunt · Api | 4 / +3 / 3 | Coin 2, Coin 3 | [On Use] Spend 2 Charge: Clash Power +2. [On Use] Damage +5% for every Fracture on the target (max +20%). [On Hit] Inflict Fracture 1. [Coin 3] If the target has Electroplate, inflict Fracture +2 more. |
-| Skill 3 | Overcharged Gate (`gk_overcharged_gate`) | blunt · Cahaya | 5 / +4 / 3 | Coin 1 | Atk Weight 3: hits the target and the 2 nearest foes. [On Use] Spend all Charge. Coin Power +1 for every 2 Charge spent (max +2). With 5+ Charge spent, Clash Power +3. [On Use] If the target has 6+ Fracture, Base Power +2. [On Hit] Inflict Fracture 2 and Electroplate 1 (Count 1). All allies gain Protection 20% (1 turn). [Coin 3] If the target has 6+ Fracture, inflict Stun. [Clash Lose] Short circuit: this unit gains Fracture 2. [On Kill] All allies gain Resolve +10. |
+| Skill 1 | Live-Wire Gaff (`gk_live_wire`) | slash · Petir | 3 / +4 / 2 | – | [On Use] Spend 1 Charge: Coin Power +1. [On Use] If the target has Fracture, Clash Power +1. [After Attack] Inflict 3 Fracture and +1 Fracture Count. [Coin 2] Inflict Electroplate 1 (Count 1). |
+| Skill 2 | Knuckle Dynamo (`gk_knuckle_dynamo`) | blunt · Api | 4 / +3 / 3 | Coin 2, Coin 3 | [On Use] Spend 2 Charge: Clash Power +2. [On Use] Damage +10% for each Fracture Count on the target (max +20%). [After Attack] Inflict 6 Fracture and +1 Fracture Count. [Coin 3] If the target has Electroplate, +1 Fracture Count. |
+| Skill 3 | Overcharged Gate (`gk_overcharged_gate`) | blunt · Cahaya | 5 / +4 / 3 | Coin 1 | Atk Weight 3: hits the target and the 2 nearest foes. [On Use] Spend all Charge. Coin Power +1 for every 2 Charge spent (max +2). With 5+ Charge spent, Clash Power +3. [On Use] If the target has 2+ Fracture Count, Base Power +2. [On Hit] Inflict Electroplate 1 (Count 1). All allies gain Protection 20% (1 turn). [After Attack] Inflict 8 Fracture and +1 Fracture Count on each target. [Coin 3] If the target had 2+ Fracture Count, inflict Stun. Bosses: +2 Fracture Count instead. [Clash Lose] Short circuit: this unit gains 3 Fracture. [On Kill] All allies gain Resolve +10. |
 | Defense | Brass Bulwark (`gk_brass_bulwark`) | guard · Tanah | 6 / +6 / 1 | – | Defense · Guard. Clashes with the first enemy skill aimed at this unit this turn. [On Use] If this unit has 3+ Charge, Clash Power +2. [Clash Win] The attack is blocked completely. The attacker gains Electroplate 1 (Count 1). [Clash Lose] Gain Shield equal to this skill's final Clash Power before the attack lands. |
 
 ## Patcheson (★, `ps_base`)
@@ -46,16 +48,16 @@ HP 54 + 2.4/lv · Defense mod +0 · Speed 3–6 · Elements Api / Bayangan / Ang
 
 **Passive · Laughter Is Armor**
 
-- At the start of battle, all allies gain Resolve +10. This unit is immune to Dread.
-- When an ally falls into Panic, this unit gains Haste 2 next turn.
+- At the start of battle, all allies gain Resolve +10.
 - When every coin of this unit's skill lands Tails, this unit gains Resolve +8.
+- Once per turn, when this unit hits an enemy at −45 Resolve, all allies gain Resolve +5.
 
 
 | Slot | Skill | Type · Element | Base / Coin / Coins | Unbreakable | Effects |
 |---|---|---|---|---|---|
-| Skill 1 | Pie to the Face (`pie_to_the_face`) | blunt · Api | 3 / +4 / 2 | – | [On Hit] Inflict Weakness 15% (1 turn). [Tails] If the target has Dread, each Tails coin inflicts Dread +1. |
-| Skill 2 | Punchline (`punchline`) | slash · Bayangan | 3 / +5 / 3 | Coin 3 | [On Use] Coin Power +1 for every 2 debuffs on the target (max +2). [Coin 3] If the target has 4+ Dread, inflict Strung 3 (1 action). |
-| Skill 3 | Last Laugh (`last_laugh`) | slash · Angin | 4 / +5 / 4 | all | [On Hit] Remove all buffs from the target. All allies gain Inspired 10 (2 turn). [On Use] Coin Power +1 for each buff on the target (max +2). [Coin 4] If the target has 4+ Dread, the target falls into Panic for 1 turn. [On Use] If any ally is in Panic, end it and restore 20 Resolve to that ally. |
+| Skill 1 | Pie to the Face (`pie_to_the_face`) | blunt · Api | 3 / +4 / 2 | – | [On Hit] Inflict Weakness 15% (1 turn). [After Attack] Inflict 3 Dread and +1 Dread Count. [Tails] Each Tails coin that hits makes the target lose 3 Resolve. |
+| Skill 2 | Punchline (`punchline`) | slash · Bayangan | 3 / +5 / 3 | Coin 3 | [On Use] Coin Power +1 for every 2 debuffs on the target (max +2). [After Attack] Inflict 6 Dread and +1 Dread Count. [Coin 3] If the target was Shaken when this skill was used, inflict Strung 3 (1 action). |
+| Skill 3 | Last Laugh (`last_laugh`) | slash · Angin | 4 / +5 / 4 | all | [On Hit] Remove all buffs from the target. All allies gain Inspired 10 (2 turn). [After Attack] Inflict 8 Dread and +1 Dread Count. [On Use] Coin Power +1 for each buff on the target (max +2). [Coin 4] If the target is Shaken, it falls into Panic for 1 turn. Bosses: +2 Dread Count instead. [On Use] If any ally is in Panic, end it and restore 20 Resolve to that ally. |
 | Defense | Heckle Riposte (`ps_counter`) | counter · Cahaya | 4 / +7 / 1 | – | Defense · Counter. Clashes with the first enemy skill aimed at this unit this turn. [Clash Win] Strike the attacker back with this coin. [On Hit] Inflict Weakness 10% (1 turn). |
 
 ## Keepsake Broker Patcheson (★★★, `ps_op`)
@@ -67,13 +69,14 @@ HP 52 + 2.3/lv · Defense mod -1 · Speed 3–6 · Elements Air / Bayangan / Ang
 
 - At the start of battle, every Keepsake ally gains Pledge 1 (2 turns).
 - At the start of every turn, the ally with the lowest HP heals 3 HP per Keepsake.
+- Once per turn, when another Keepsake ally spends 3+ Charge or Unique Charge in one skill, this unit gains Keepsake +1.
 
 
 | Slot | Skill | Type · Element | Base / Coin / Coins | Unbreakable | Effects |
 |---|---|---|---|---|---|
-| Skill 1 | Appraisal (`op_appraisal`) | proj · Air | 3 / +3 / 2 | – | [On Use] If the target has a buff, Coin Power +1. [On Hit] Inflict Fracture 1. [Heads] If the target has a buff, steal 1 buff (once per skill) and gain Keepsake +1. [Clash Win] The Keepsake ally with the least Charge gains Charge +1. |
-| Skill 2 | Bought and Sold (`op_bought_and_sold`) | blunt · Bayangan | 2 / +3 / 3 | Coin 1, Coin 3 | [On Use] Coin Power +1 for every 2 debuffs on the target (max +2). [On Hit] Inflict Fracture 1 and Weakness 10% (1 turn). [Coin 3] If the target has 5+ Fracture, this coin deals +20% damage; spend 1 Keepsake: every other Keepsake ally gains Pledge 1 (2 turns) and Protection 10% (1 turn). [On Kill] Gain Keepsake +2. |
-| Skill 3 | Encore of Strangers (`op_encore_of_strangers`) | proj · Angin | 3 / +2 / 5 | – | Atk Weight 3: hits the target and the 2 nearest foes. [On Use] Spend all Keepsake. Every ally heals 4 HP per Keepsake spent; every other Keepsake ally gains Charge +1, Pledge 1 (2 turns) and Strength 10% (1 turn). With 2+ Keepsake spent, Coin Power +1. [Heads] Inflict Fracture 1. If the target has 4+ Fracture, this coin deals +15% damage. [Coin 5] If the target has 6+ Fracture, the target falls into Panic for 1 turn. |
+| Skill 1 | Appraisal (`op_appraisal`) | proj · Air | 3 / +3 / 2 | – | [On Use] If the target has a buff, Coin Power +1. [After Attack] Inflict 3 Fracture and +1 Fracture Count. [Heads] If the target has a buff, steal 1 buff (once per skill) and gain Keepsake +1. [Clash Win] The Keepsake ally with the least Charge gains Charge +1. |
+| Skill 2 | Bought and Sold (`op_bought_and_sold`) | blunt · Bayangan | 2 / +3 / 3 | Coin 1, Coin 3 | [On Use] Coin Power +1 for every 2 debuffs on the target (max +2). [On Hit] Inflict Weakness 10% (1 turn). [After Attack] Inflict 6 Fracture and +1 Fracture Count. [Coin 3] If the target had 6+ Fracture when this skill was used, this coin deals +20% damage; spend 1 Keepsake: every other Keepsake ally gains Pledge 1 (2 turns) and Protection 10% (1 turn). [On Kill] Gain Keepsake +2. |
+| Skill 3 | Encore of Strangers (`op_encore_of_strangers`) | proj · Angin | 3 / +2 / 5 | – | Atk Weight 3: hits the target and the 2 nearest foes. [On Use] Spend all Keepsake. Every ally heals 4 HP per Keepsake spent; every other Keepsake ally gains Charge +1, Pledge 1 (2 turns) and Strength 10% (1 turn). With 2+ Keepsake spent, Coin Power +1. [After Attack] Inflict 8 Fracture and +1 Fracture Count on each target. [Heads] If the target had Fracture when this skill was used, this coin deals +15% damage. [Coin 5] If the target had 2+ Fracture Count, it falls into Panic for 1 turn. Bosses: +2 Fracture Count instead. |
 | Defense | Reserve Price (`op_reserve_price`) | counter · Air | 4 / +7 / 1 | – | Defense · Counter. Clashes with the first enemy skill aimed at this unit this turn. [On Use] If the attacker has a buff, Clash Power +2. [Clash Win] Strike the attacker back with this coin, steal 1 buff from it and turn it into Keepsake +1. |
 
 ## Keepsake Usher Whisperwyn (★★, `wm_us`)
@@ -83,15 +86,17 @@ HP 48 + 2.2/lv · Defense mod -1 · Speed 4–7 · Elements Bayangan / Cahaya / 
 
 **Passive · House Lights Down**
 
-- While this unit has 3+ Spotlight, Keepsake allies gain Coin Power +1 against targets with 3+ Fracture.
+- While this unit has 3+ Spotlight, Keepsake allies gain Coin Power +1 against targets with Fracture (it counts toward that skill's +2 limit).
+- Once per turn, when an enemy's Fracture reaches 2+ Count, this unit gains Spotlight +1.
+- Once per battle for each ally, when that ally drops below 50% HP, they gain Shield 8 (1 turn).
 
 
 | Slot | Skill | Type · Element | Base / Coin / Coins | Unbreakable | Effects |
 |---|---|---|---|---|---|
-| Skill 1 | Ticket Stub (`us_ticket_stub`) | slash · Bayangan | 3 / +4 / 2 | – | [On Use] If the target has Fracture, Clash Power +1. [On Hit] Inflict Fracture 1. [Coin 2] If this coin lands Heads, gain Spotlight +1. [Clash Win] Inflict Fracture +1 more. |
-| Skill 2 | House Lights (`us_house_lights`) | proj · Cahaya | 4 / +3 / 2 | Coin 1 | [On Use] Gain Spotlight +1. If this unit has 3+ Spotlight, gain Strength 10% (this turn). If the target is Seated, Coin Power +2. [On Hit] Inflict Fracture 2. [Clash Win] Inflict Fracture +1 more. |
-| Skill 3 | Best Seat in the House (`us_best_seat`) | blunt · Tanah | 5 / +4 / 3 | Coin 2 | [On Use] Spend all Spotlight. Base Power +1 for each Spotlight spent. [On Use] If the target has 5+ Fracture, Coin Power +1. [On Hit] Inflict Fracture equal to the Spotlight spent. [Coin 3] Deals +5% damage for every Fracture on the target (max +20%). If 3+ Spotlight was spent, or this skill was not Clashed, the target becomes Seated: it cannot act next turn. Bosses gain Fracture +3 instead. [On Kill] All allies gain Resolve +8. |
-| Defense | Please Remain Seated (`us_remain_seated`) | evade · Bayangan | 4 / +8 / 1 | – | Defense · Evade. Clashes with the first enemy skill aimed at this unit this turn. [On Use] If the attacker has 3+ Fracture, Clash Power +2. [Clash Win] The attack misses completely. Gain Spotlight +1. |
+| Skill 1 | Ticket Stub (`us_ticket_stub`) | slash · Bayangan | 3 / +4 / 2 | – | [On Use] If the target has Fracture, Clash Power +1. [After Attack] Inflict 3 Fracture and +1 Fracture Count. [Coin 2] If this coin lands Heads, gain Spotlight +1. [Clash Win] +1 Fracture Count. |
+| Skill 2 | House Lights (`us_house_lights`) | proj · Cahaya | 4 / +3 / 2 | Coin 1 | [On Use] Gain Spotlight +1. If this unit has 3+ Spotlight, gain Strength 10% (this turn). If the target is Seated, Coin Power +2. [After Attack] Inflict 6 Fracture and +1 Fracture Count. [Clash Win] +1 Fracture Count. |
+| Skill 3 | Best Seat in the House (`us_best_seat`) | blunt · Tanah | 5 / +4 / 3 | Coin 2 | [On Use] Spend all Spotlight. Base Power +1 for each Spotlight spent. [On Use] If the target has 2+ Fracture Count, Coin Power +1. [After Attack] Inflict 8 Fracture and +1 Fracture Count; +1 more Count if 3+ Spotlight was spent. [Coin 3] Deals +10% damage for each Fracture Count on the target (max +20%). If 3+ Spotlight was spent, or this skill was not Clashed, the target becomes Seated: it cannot act next turn. Bosses: +2 Fracture Count instead. [On Kill] All allies gain Resolve +8. |
+| Defense | Please Remain Seated (`us_remain_seated`) | evade · Bayangan | 4 / +8 / 1 | – | Defense · Evade. Clashes with the first enemy skill aimed at this unit this turn. [On Use] If the attacker has Fracture, Clash Power +2. [Clash Win] The attack misses completely. Gain Spotlight +1. |
 
 ## Whisperwyn (★, `wm_base`)
 
@@ -100,13 +105,14 @@ HP 46 + 2.1/lv · Defense mod -2 · Speed 4–8 · Elements Angin / Es / Bayanga
 
 **Passive · Threadseer**
 
-- On turn 1, this unit gains Speed +2. While this unit is alive, allies see the exact Clash win chance on every gold arrow.
-- Whenever an enemy's Dread erupts, this unit gains Poise 1.
+- On turn 1, this unit gains Speed +2.
+- While this unit is alive, allies see the exact Clash win chance on every gold arrow.
+- Once per turn, when Dread on an enemy deals damage or brings it to −45 Resolve, this unit gains Poise 2.
 
 
 | Slot | Skill | Type · Element | Base / Coin / Coins | Unbreakable | Effects |
 |---|---|---|---|---|---|
-| Skill 1 | Whisper Dart (`whisper_dart`) | proj · Angin | 3 / +3 / 2 | – | [On Hit] Inflict Dread 3 (Count 2). [On Use] If the target has 4+ Dread, Coin Power +1. |
-| Skill 2 | Severed Cue (`severed_cue`) | slash · Es | 4 / +5 / 3 | – | If this skill wins the first Clash round, every coin of the opponent breaks at once. [On Hit] If the target has Strung, consume it, inflict Dread equal to its Potency, and cancel the target's next action. |
-| Skill 3 | Curtain Call (`curtain_call`) | proj · Bayangan | 4 / +4 / 4 | all | Atk Weight 3: hits the target and up to 2 enemies next to it. [On Hit] Inflict Strung 7 (70% chance, 1 action) on each target. All allies gain Haste 2 (1 turn). [Heads] Coins that hit a target with 4+ Dread deal 15% more damage. If this unit is faster than every enemy, Strung always succeeds. Targets whose Dread erupts during this skill are Stunned. |
+| Skill 1 | Whisper Dart (`whisper_dart`) | proj · Angin | 3 / +3 / 2 | – | [After Attack] Inflict 3 Dread and +1 Dread Count. [On Use] If the target has Dread, Coin Power +1. |
+| Skill 2 | Severed Cue (`severed_cue`) | slash · Es | 4 / +5 / 3 | – | If this skill wins the first Clash round, every coin of the opponent breaks at once. [After Attack] Inflict 6 Dread and +1 Dread Count. [On Hit] If the target has Strung, consume it, +1 Dread Count, and cancel the target's next action. |
+| Skill 3 | Curtain Call (`curtain_call`) | proj · Bayangan | 4 / +4 / 4 | all | Atk Weight 3: hits the target and up to 2 enemies next to it. [On Hit] Inflict Strung 7 (70% chance, 1 action) on each target. All allies gain Haste 2 (1 turn). [After Attack] Inflict 8 Dread and +1 Dread Count on each target. [Heads] Coins that hit a Shaken target deal 15% more damage. If this unit is faster than every enemy, Strung always succeeds. Targets that reach −45 Resolve during this skill are Stunned. Bosses: +2 Dread Count instead. |
 | Defense | Slipknot Step (`wm_evade`) | evade · Bayangan | 4 / +9 / 1 | – | Defense · Evade. Clashes with the first enemy skill aimed at this unit this turn. [Clash Win] Dodge the attack completely and gain Poise 1 and Resolve +5. |

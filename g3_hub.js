@@ -1,7 +1,7 @@
 // ---------- HUB: persistent bottom bar (Window / Sinners / Drive / Theater / Extract / Dispense) ----------
 const HUBM={menu:'window',chars:'sinners',char:'sinners',idsel:'sinners',drive:'drive',theater:'theater',loom:'extract',storage:'window',settings:'window'};
 const HS=.875,HX=80;let SETRET='menu';
-function isHub(){return (MODE in HUBM)&&!(MODE==='settings'&&SETRET==='scene')}
+function isHub(){if(CHRET&&(MODE==='char'||MODE==='idsel'))return false;return (MODE in HUBM)&&!(MODE==='settings'&&SETRET==='scene')}
 function hubTab(){if(MODE==='loom')return LTAB==='ex'?'dispense':'extract';return HUBM[MODE]}
 function goDrive(){MODE='drive';ov.style.display='none';ov.innerHTML=''}
 function goTheater(){MODE='theater';ov.style.display='none';ov.innerHTML=''}

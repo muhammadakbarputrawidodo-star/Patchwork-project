@@ -5,7 +5,7 @@ const CHEL={bd:'petir',ps:'cahaya',wm:'es'};
 const BIO={bd:['Signed the Patchwork Company contract as if it were an oath of fealty, and has introduced himself as a knight to every door, dog and debt collector in Low Quay since.','Charges first. Narrates his own deeds out loud. Apologises to the walls he breaks.','Favourite thing: a fair duel. Least favourite thing: being told there is no such thing.'],
  ps:['The self-crowned Jester King. Speaks softly, laughs at the wrong moments, and treats every disaster as a show worth a good seat.','Nobody at the company knows where the crown came from, and every answer given so far has been different.','Favourite thing: an audience. Least favourite thing: an empty room.'],
  wm:['The Puppeteer. Blunt, tired, and usually the only one who has read the fine print of the contract.','Those strings notice things long before anyone else does, which is useful, and exhausting.','Favourite thing: quiet. Least favourite thing: being proven right about the bad thing.']};
-let CTAB='sum',CDET=0,CLV=null,CSK=0;
+let CTAB='sum',CDET=0,CLV=null,CSK=0,CHRET=null;// CHRET='loadout': character screens were opened from the pre-battle team screen
 function goChars(){MODE='chars';CLV=null;ov.style.display='none';ov.innerHTML=''}
 function openChar(k){CSEL=k;CTAB='sum';CLV=null;MODE='char'}
 // portrait crops
@@ -36,6 +36,12 @@ function companyPanel(){const x=24,y=604,w=610,h=100;c.fillStyle='rgba(20,12,8,.
  c.fillStyle='#c8b48c';c.font=`13px ${FONT}`;c.fillText(p+' / 11 stages',x+120,y+78);
  c.drawImage(itemIcon('thimble',64),x+390,y+20,40,40);c.fillStyle='#f4ead6';c.font=`bold 20px ${FONT}`;c.fillText((SAVE.inv.thimble||0).toLocaleString('en-US'),x+434,y+48);c.fillStyle='#c8b48c';c.font=`12px ${FONT}`;c.fillText('Silver Thimble',x+434,y+66)}
 // ---------- roster ----------
+function rosterCard(k,x,y,w,h,hov,o){const nf=o.nf||17,tf=o.tf||11;c.drawImage(cardArt(k),x,y,w,h);const g=c.createLinearGradient(0,y+h-70,0,y+h);g.addColorStop(0,'rgba(10,6,4,0)');g.addColorStop(1,'rgba(10,6,4,.95)');c.fillStyle=g;c.fillRect(x,y+h-70,w,70);
+ c.strokeStyle=hov?'#ffe8a0':'#c8963a';c.lineWidth=hov?3.5:2.5;c.strokeRect(x,y,w,h);
+ c.fillStyle='rgba(12,8,6,.85)';c.beginPath();c.roundRect(x+6,y+6,58,24,5);c.fill();c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText('Lv.'+String(charLv(k)).padStart(2,'0'),x+11,y+24);
+ elemDot(CHEL[k],x+w-20,y+20,13);
+ c.fillStyle='#f4ead6';c.font=`bold ${nf}px ${FONT}`;c.textAlign='center';c.fillText(CH[k].n,x+w/2,y+h-tf-15);c.fillStyle='#c8b48c';c.font=`${tf}px ${FONT}`;{const I=curId(k);c.fillText('★'.repeat(I.star)+' '+I.title,x+w/2,y+h-10,w-8)}
+ const nd=SAVE.inv.t1||SAVE.inv.t2||SAVE.inv.t3||SAVE.inv.t4;if(nd&&charLv(k)<LVMAX){c.fillStyle='#e8442a';c.beginPath();c.arc(x+w-4,y+h-4,7,0,7);c.fill()}}
 function drawChars(){cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.84)';c.fillRect(0,0,1280,720);
  btn(20,18,120,46,'◀ BACK',()=>fadeTo(goMenu),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('CHARACTER',160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;c.fillText('Tap a contractor to level up, read skills, and set the deck.',395,52);
  // sidebar
@@ -50,13 +56,8 @@ function drawChars(){cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,
  btn(PX+PW-140,PY+5,130,30,CDET?'« Details':'Details »',()=>{CDET=CDET?0:1},{fs:14,fill:CDET?'#5a2a10':undefined});
  for(let i=0;i<12;i++){const col=i%6,row=Math.floor(i/6),x=PX+14+col*142,y=PY+52+row*226,w=130,h=214,k=ROSTER[i];const hov=k&&ptr&&ptr.x>x&&ptr.x<x+w&&ptr.y>y&&ptr.y<y+h;
   c.save();if(hov)c.translate(0,-4);c.fillStyle='#0e0806';c.fillRect(x-3,y-3,w+6,h+6);
-  if(k){c.drawImage(cardArt(k),x,y,w,h);const g=c.createLinearGradient(0,y+h-70,0,y+h);g.addColorStop(0,'rgba(10,6,4,0)');g.addColorStop(1,'rgba(10,6,4,.95)');c.fillStyle=g;c.fillRect(x,y+h-70,w,70);
-   c.strokeStyle=hov?'#ffe8a0':'#c8963a';c.lineWidth=hov?3.5:2.5;c.strokeRect(x,y,w,h);
-   c.fillStyle='rgba(12,8,6,.85)';c.beginPath();c.roundRect(x+6,y+6,58,24,5);c.fill();c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText('Lv.'+String(charLv(k)).padStart(2,'0'),x+11,y+24);
-   elemDot(CHEL[k],x+w-20,y+20,13);
-   c.fillStyle='#f4ead6';c.font=`bold 17px ${FONT}`;c.textAlign='center';c.fillText(CH[k].n,x+w/2,y+h-26);c.fillStyle='#c8b48c';c.font=`11px ${FONT}`;{const I=curId(k);c.fillText('★'.repeat(I.star)+' '+I.title,x+w/2,y+h-10,w-8)}
+  if(k){rosterCard(k,x,y,w,h,hov,{});
    if(CDET){c.fillStyle='rgba(10,6,4,.82)';c.fillRect(x,y+36,w,92);c.fillStyle='#f4ead6';c.font=`bold 13px ${FONT}`;c.textAlign='left';const lv=charLv(k);[['HP',hpAt(k,lv)],['Speed',CH[k].spd.join('–')],['Def Lv',lv+CH[k].defM],['Skills',(CH[k].t1.concat(CH[k].t2).filter(owned).length)+' / 6']].forEach(([a,b],j)=>{c.fillStyle='#c8b48c';c.fillText(a,x+10,y+56+j*20);c.fillStyle='#f4ead6';c.textAlign='right';c.fillText(b,x+w-10,y+56+j*20);c.textAlign='left'})}
-   const nd=SAVE.inv.t1||SAVE.inv.t2||SAVE.inv.t3||SAVE.inv.t4;if(nd&&charLv(k)<LVMAX){c.fillStyle='#e8442a';c.beginPath();c.arc(x+w-4,y+h-4,7,0,7);c.fill()}
    BTNS.push({x,y,w,h,fn:()=>fadeTo(()=>openChar(k),260)})}
   else{c.globalAlpha=.75;c.drawImage(lockedArt(i),x,y,w,h);c.globalAlpha=1;c.strokeStyle='#3a3028';c.lineWidth=2;c.strokeRect(x,y,w,h);lockIcon(x+w/2,y+h-52,.6);c.fillStyle='#6a5a4a';c.font=`bold 13px ${FONT}`;c.textAlign='center';c.fillText('NOT HIRED',x+w/2,y+h-14)}
   c.restore()}
@@ -110,7 +111,7 @@ function drawChar(){SCRB=null;const k=CSEL,d=CH[k],lv=charLv(k),L=LOAD[k];
  c.fillStyle='rgba(255,255,255,.05)';c.font=`bold 150px ${FONT}`;c.textAlign='center';c.fillText(d.n.toUpperCase(),340,700);
  const lf=LVFX&&TNOW-LVFX.t<1.4?TNOW-LVFX.t:null;const I=curId(k),AR=artImg(eqId(k));c.save();if(lf!=null){c.shadowColor='#ffd27a';c.shadowBlur=50*(1.4-lf)}if(AR){c.save();c.beginPath();c.rect(0,0,640,720);c.clip();const sc=Math.max(640/AR.width,720/AR.height);const FC={bd_gk:[600,430],ps_op:[600,560],wm_us:[525,300]}[eqId(k)];c.drawImage(AR,Math.min(0,Math.max(640-AR.width*sc,320-FC[0]*sc)),Math.min(0,Math.max(720-AR.height*sc,330-FC[1]*sc)),AR.width*sc,AR.height*sc);c.restore()}else c.drawImage(vnPortrait(k),60,6,560,760);c.restore();
  if(lf!=null){c.save();c.globalAlpha=Math.min(1,1.4-lf);c.fillStyle='#ffd27a';c.font=`bold 60px ${FONT}`;c.textAlign='center';c.lineWidth=9;c.strokeStyle='#2a1208';c.strokeText('LEVEL UP!',340,300-lf*40);c.fillText('LEVEL UP!',340,300-lf*40);c.restore()}
- const ix=ROSTER.indexOf(k);sideIcon(14,14,'back',()=>fadeTo(goChars,260));sideIcon(84,14,'info',()=>openCharSkills(k));
+ const ix=ROSTER.indexOf(k);sideIcon(14,14,'back',()=>fadeTo(CHRET?teamBack:goChars,260));sideIcon(84,14,'info',()=>openCharSkills(k));
  sideIcon(14,84,'prev',()=>{CSEL=ROSTER[(ix+2)%3];CLV=null});sideIcon(14,154,'next',()=>{CSEL=ROSTER[(ix+1)%3];CLV=null});sideIcon(14,224,'book',()=>{CTAB='pro'});
  // status plate
  c.fillStyle='rgba(14,10,8,.9)';c.beginPath();c.roundRect(14,598,612,108,10);c.fill();c.strokeStyle='#5a4030';c.lineWidth=2;c.stroke();
@@ -136,7 +137,7 @@ function drawChar(){SCRB=null;const k=CSEL,d=CH[k],lv=charLv(k),L=LOAD[k];
  const lvh=ptr&&ptr.x>X+304&&ptr.x<X+474&&ptr.y>124&&ptr.y<176;c.save();const lg=c.createLinearGradient(0,124,0,176);lg.addColorStop(0,lv>=LVMAX?'#5a5048':'#ffd050');lg.addColorStop(1,lv>=LVMAX?'#3a3028':'#d88a10');c.fillStyle=lg;c.beginPath();c.roundRect(X+304,124,170,52,6);c.fill();c.strokeStyle=lvh?'#fff':'#5a3008';c.lineWidth=3;c.stroke();
  c.fillStyle='#2a1204';c.font=`bold 21px ${FONT}`;c.textAlign='center';c.fillText(lv>=LVMAX?'Max Level':'Level Up ⇑',X+389,157);c.restore();if(lv<LVMAX)BTNS.push({x:X+304,y:124,w:170,h:52,fn:()=>{CLV={t1:0,t2:0,t3:0,t4:0}}});
  const sk='sh_'+k;c.fillStyle='rgba(40,26,16,.95)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(X+486,124,128,52,6);c.fill();c.stroke();c.drawImage(itemIcon(sk,64),X+490,128,44,44);c.fillStyle='#f4ead6';c.font=`bold 20px ${FONT}`;c.textAlign='left';c.fillText(SAVE.inv[sk]||0,X+540,152);c.fillStyle='#c8b48c';c.font=`11px ${FONT}`;c.fillText('Shards ▸',X+540,168);
- BTNS.push({x:X+486,y:124,w:128,h:52,fn:()=>fadeTo(()=>{goLoom();LTAB='ex'})});
+ BTNS.push({x:X+486,y:124,w:128,h:52,fn:()=>{if(CHRET)say2m('Shards are traded at Dispense, after the battle');else fadeTo(()=>{goLoom();LTAB='ex'})}});
  // tabs
  [['sum','Summary','#e8862a'],['skl','Skill','#e8dcc4'],['pas','Passive','#c83a3a'],['pro','Profile','#4a9ad8']].forEach(([id,t,col],i)=>{const x=X+30+i*148,y=196,on=CTAB===id;c.fillStyle=on?'#2a1a10':'#140c08';c.strokeStyle=col;c.lineWidth=on?4:2;c.beginPath();c.roundRect(x,y,136,44,4);c.fill();c.stroke();
   c.fillStyle=on?'#fff':'#c8b8a0';c.font=`bold 19px ${FONT}`;c.textAlign='center';c.fillText(t,x+68,y+29);if(on){c.fillStyle=col;c.beginPath();c.moveTo(x+60,y+50);c.lineTo(x+76,y+50);c.lineTo(x+68,y+58);c.fill()}BTNS.push({x,y,w:136,h:44,fn:()=>{CTAB=id}})});
@@ -186,12 +187,12 @@ function drawLvPop(k){BTNS=[];SCRB=null;c.fillStyle='rgba(0,0,0,.62)';c.fillRect
 let IDCH='bd',IDSEL=null;
 function goIdSel(k){MODE='idsel';if(k)IDCH=k;IDSEL=eqId(IDCH);ov.style.display='none';ov.innerHTML=''}
 function drawIdSel(){SCRB=null;cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.86)';c.fillRect(0,0,1280,720);
- btn(20,18,120,46,'◀ BACK',()=>fadeTo(goChars),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('IDENTITY',160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;c.fillText('Choose the costume and fighting style each contractor wears into battle.',340,52);
+ btn(20,18,120,46,'◀ BACK',()=>fadeTo(CHRET?()=>{const t=CTAB;openChar(IDCH);CTAB=t}:goChars),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('IDENTITY',160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;c.fillText('Choose the costume and fighting style each contractor wears into battle.',340,52);
  ROSTER.forEach((k,i)=>{const y=84+i*84,on=IDCH===k;c.fillStyle=on?'#5a2a10':'rgba(26,16,10,.9)';c.strokeStyle=on?'#ffd27a':'#4a3a2a';c.lineWidth=on?3:1.5;c.beginPath();c.roundRect(24,y,180,74,10);c.fill();c.stroke();
   c.drawImage(IMG['por_'+k],30,y+5,64,64);c.fillStyle=on?'#ffd27a':'#f4ead6';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText(CH[k].n,100,y+32);c.fillStyle='#c8b48c';c.font=`12px ${FONT}`;c.fillText('Lv '+charLv(k)+' · '+IDLIST.filter(id=>IDENT[id].ch===k&&idOwned(id)).length+' owned',100,y+54);
   BTNS.push({x:24,y,w:180,h:74,fn:()=>{IDCH=k;IDSEL=eqId(k)}})});
  c.fillStyle='#8a7a6a';c.font=`12px ${FONT}`;c.textAlign='left';wrap('Level is shared by every Identity of the same contractor. Get more at Extract, or trade Shards at Dispense.',176).forEach((l,i)=>c.fillText(l,26,354+i*16));
- btn(24,430,180,44,'EXTRACT',()=>fadeTo(goLoom),{fs:16});btn(24,482,180,44,'DISPENSE',()=>fadeTo(goDispense),{fs:16});
+ if(CHRET)btn(24,430,180,96,'◀ TEAM',()=>fadeTo(teamBack),{fs:22,fill:'#a8401a',col:'#ffd27a'});else{btn(24,430,180,44,'EXTRACT',()=>fadeTo(goLoom),{fs:16});btn(24,482,180,44,'DISPENSE',()=>fadeTo(goDispense),{fs:16})}
  const PX=218,PY=84,PW=560,PH=600;frameBox(PX,PY,PW,PH);c.fillStyle='rgba(22,14,10,.98)';c.fillRect(PX,PY,PW,PH);c.fillStyle='#3a2416';c.fillRect(PX,PY,PW,40);c.fillStyle='#ffd27a';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText(CH[IDCH].n.toUpperCase()+' · IDENTITIES',PX+16,PY+27);
  const list=IDLIST.filter(id=>IDENT[id].ch===IDCH);const slots=Math.max(8,list.length);
  for(let i=0;i<slots;i++){const col=i%4,row=Math.floor(i/4),x=PX+14+col*136,y=PY+54+row*272,w=126,h=260,id=list[i];c.save();c.fillStyle='#0e0806';c.fillRect(x-3,y-3,w+6,h+6);
@@ -216,3 +217,49 @@ function drawIdSel(){SCRB=null;cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rg
  else if(own)btn(DX+20,DY+DH-70,DW-40,56,'EQUIP',()=>{equipId(id);say2m(I.n+' equipped')},{fs:26,fill:'#a8401a',col:'#ffd27a'});
  else{c.fillStyle='#ff9a7a';c.font=`bold 16px ${FONT}`;c.textAlign='center';c.fillText('Not owned · weave at Extract or trade '+SHARD_COST[I.star]+' Shards at Dispense',DX+DW/2,DY+DH-34,DW-30)}
  if(NOTE&&TNOW-NOTE.t<2){c.fillStyle='#8af0a0';c.font=`bold 16px ${FONT}`;c.textAlign='center';c.fillText(NOTE.x,DX+DW/2,DY+DH+24)}}
+
+// ---------- pre-battle TEAM screen (MODE 'battle', phase 'loadout') ----------
+// Same look as the CHARACTER roster. Tapping a contractor opens the normal character screen (drawChar);
+// with CHRET='loadout' its back button returns here with the battle still pending.
+function openCharFromTeam(k){hideTeamOv();CHRET='loadout';openChar(k)}
+function teamBack(){CHRET=null;CLV=null;openLoadout()}
+function drawTeam(){c.setTransform(R,0,0,R,0,0);cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.84)';c.fillRect(0,0,1280,720);
+ // header (the ◀ BACK button itself is HTML in #ov, at 20,18,120×46)
+ c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('CHOOSE YOUR TEAM',160,52);
+ c.fillStyle='#e8862a';c.font=`bold 20px ${FONT}`;c.textAlign='right';c.fillText('⚔ '+BCUR.n+(BCUR.waves?' · '+BCUR.waves.length+' waves':'')+(FARMRUN?' · '+FARMRUN.total+' battle'+(FARMRUN.total>1?'s':''):''),1256,50,700);
+ // enemies
+ const allF=BCUR.waves?BCUR.waves.flat():BCUR.foes,foes=[...new Set(allF)];
+ c.fillStyle='rgba(28,16,10,.96)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(24,80,1232,96,10);c.fill();c.stroke();
+ const iw=Math.min(410,(1232-16)/foes.length);
+ foes.forEach((k,i)=>{const E=EDEF[k],x=32+i*iw,y=88;c.fillStyle='#0e0806';c.fillRect(x,y,80,80);const P=IMG['por_E_'+k];if(P)c.drawImage(P,x+2,y+2,76,76);c.strokeStyle='#c8963a';c.lineWidth=2;c.strokeRect(x,y,80,80);
+  const tx=x+92,tw=iw-104;c.textAlign='left';c.fillStyle='#f4ead6';c.font=`bold 18px ${FONT}`;c.fillText(E.n+'  ×'+allF.filter(q=>q===k).length,tx,y+20,tw);
+  c.fillStyle='#c8b48c';c.font=`15px ${FONT}`;c.fillText('Lv '+(BCUR.lv||E.lv)+' · '+E.threat+' · '+ELEM[E.el].name,tx,y+44,tw);
+  c.fillStyle='#8af0a0';c.fillText('Weak: '+wkText(E.wk,1),tx,y+68,tw)});
+ // team panel
+ const PX=24,PY=196,PW=1232,PH=420;frameBox(PX,PY,PW,PH);c.fillStyle='rgba(22,14,10,.98)';c.fillRect(PX,PY,PW,PH);
+ c.fillStyle='#3a2416';c.fillRect(PX,PY,PW,40);c.fillStyle='#ffd27a';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText('CONTRACTORS',PX+16,PY+27);
+ c.fillStyle='#c8b48c';c.font=`italic 16px Georgia,serif`;c.fillText('Tap a contractor to level up, change Identity, or read skills.',PX+150,PY+27);
+ ROSTER.forEach((k,i)=>{const x0=PX+8+i*408,y0=PY+48,w=400,h=364,d=CH[k],L=LOAD[k],I=curId(k),lv=charLv(k);const hov=ptr&&ptr.x>x0&&ptr.x<x0+w&&ptr.y>y0&&ptr.y<y0+h;
+  c.fillStyle=hov?'rgba(70,44,24,.75)':'rgba(40,26,16,.7)';c.strokeStyle=hov?'#ffe8a0':'#6a4a2a';c.lineWidth=hov?3:1.5;c.beginPath();c.roundRect(x0,y0,w,h,10);c.fill();c.stroke();
+  // card (same as the roster card)
+  const cx0=x0+12,cy0=y0+12,cw=144,chh=225;c.save();if(hov)c.translate(0,-3);c.fillStyle='#0e0806';c.fillRect(cx0-3,cy0-3,cw+6,chh+6);rosterCard(k,cx0,cy0,cw,chh,hov,{nf:18,tf:14});c.restore();
+  // info
+  const X=x0+170,TW=w-182;c.textAlign='left';c.fillStyle='#f4ead6';c.font=`bold 26px ${FONT}`;c.fillText(d.n,X,y0+40,TW-96);
+  c.fillStyle='#5a3a1a';c.strokeStyle='#c8963a';c.lineWidth=1.5;c.beginPath();c.roundRect(x0+w-102,y0+14,90,30,6);c.fill();c.stroke();c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='center';c.fillText('MANAGE ▸',x0+w-57,y0+34);c.textAlign='left';
+  c.fillStyle=STARCOL[I.star];c.font=`bold 15px ${FONT}`;c.fillText('★'.repeat(I.star),X,y0+66);const sw=c.measureText('★'.repeat(I.star)+' ').width;c.fillStyle='#c8b48c';c.font=`15px ${FONT}`;c.fillText(I.title,X+sw,y0+66,TW-sw);
+  c.fillStyle='#c8b48c';c.font=`bold 16px ${FONT}`;c.fillText('LV',X,y0+112);c.fillStyle='#f4ead6';c.font=`bold 42px ${FONT}`;c.fillText(lv,X+26,y0+118);
+  const need=expNeed(lv),ex=SAVE.exp[k];c.fillStyle='#2a1a12';c.fillRect(X+92,y0+100,TW-92,10);c.fillStyle='#e8442a';c.fillRect(X+92,y0+100,(TW-92)*(lv>=LVMAX?1:Math.min(1,ex/need)),10);
+  c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText(lv>=LVMAX?'MAX':'EXP '+ex+' / '+need,X+92,y0+92);
+  c.font=`bold 19px ${FONT}`;c.fillStyle='#f4ead6';iconHeart(X+10,y0+152,1.1);c.fillText(hpAt(k,lv),X+24,y0+160);iconBoot(X+90,y0+152,.9);c.fillText(d.spd[0]+'–'+d.spd[1],X+106,y0+160);iconShield(X+164,y0+152,1.1);c.fillText(lv+d.defM,X+180,y0+160);
+  c.fillStyle='#8a7a6a';c.font=`14px ${FONT}`;c.fillText('HP',X+24,y0+180);c.fillText('Speed',X+106,y0+180);c.fillText('Def',X+180,y0+180);
+  const P=PASS[k];if(ICONSALL[P.icon])c.drawImage(ICONSALL[P.icon],X,y0+194,36,36);c.fillStyle='#f4ead6';c.font=`bold 15px ${FONT}`;c.fillText(P.n,X+44,y0+210,TW-44);c.fillStyle='#c83a3a';c.font=`14px ${FONT}`;c.fillText('Passive',X+44,y0+228);
+  // battle deck
+  [[L.t1,'I ×3'],[L.t2,'II ×2'],[d.t3,'III ×1'],[d.def,'DEF']].forEach(([s2,lab],j)=>{const cx=x0+68+j*92,cy=y0+286;skillDisc(s2,cx,cy,24);c.fillStyle='#c8b48c';c.font=`bold 14px ${FONT}`;c.textAlign='center';c.fillText(lab,cx,y0+352)});
+  BTNS.push({x:x0,y:y0,w,h,fn:()=>{hideTeamOv();fadeTo(()=>{CHRET='loadout';openChar(k)},260)}})});
+ // team deck elements
+ c.fillStyle='rgba(28,16,10,.96)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(24,632,900,72,10);c.fill();c.stroke();
+ c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText('TEAM DECK',40,662);c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText('cards per element',40,684);
+ const cnt={};for(const k of ROSTER){const L=LOAD[k];[[L.t1,3],[L.t2,2],[CH[k].t3,1]].forEach(([s2,n])=>{const e=SK[s2].el;cnt[e]=(cnt[e]||0)+n})}
+ const es=Object.keys(cnt),st=Math.min(150,720/Math.max(1,es.length));es.forEach((e,i)=>{const x=196+i*st;elemDot(e,x+14,668,13);c.fillStyle='#f4ead6';c.font=`bold 20px ${FONT}`;c.textAlign='left';c.fillText('×'+cnt[e],x+34,666);c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText(ELEM[e].name,x+34,688,st-40)});
+ if(NOTE&&TNOW-NOTE.t<2){c.fillStyle='#ffb080';c.font=`bold 16px ${FONT}`;c.textAlign='center';c.fillText(NOTE.x,640,190)}}
+window.__PW.teamChar=openCharFromTeam;window.__PW.teamBack=teamBack;

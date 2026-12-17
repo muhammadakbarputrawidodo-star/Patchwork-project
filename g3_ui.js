@@ -36,6 +36,7 @@ function draw(){c=MC;c.setTransform(R,0,0,R,0,0);c.fillStyle='#120808';c.fillRec
   else if(atk)c.drawImage(atk,u.x-200*k+sh,u.y-280*k,420*k,300*k);
   else c.drawImage(IMG[u.key],u.x-130*k+sh,u.y-220*k,260*k,240*k);
   c.restore();if(u.hp>0)under(u)}
+ statusGrids(false);
  const plan=phase==='plan';
  // enemy skill slots: intent plates + red target arrows
  for(const es of enemySlots()){const e=es.u;const p=slotPos(es);const hv=drag&&hover===es;
@@ -62,6 +63,7 @@ function draw(){c=MC;c.setTransform(R,0,0,R,0,0);c.fillStyle='#120808';c.fillRec
    if(sk.nc){c.save();if((sl.def&&!isDef)||(sl.ci>=0&&!ch))c.globalAlpha=.4;coinRow(op.x,op.y+34,sk,11);c.restore()}
    if(ch){c.fillStyle=isDef?'#bfeaf6':'#f0c070';c.beginPath();c.arc(op.x+28,op.y-26,9,0,7);c.fill();c.strokeStyle='#1a0e08';c.lineWidth=3;c.beginPath();c.moveTo(op.x+23,op.y-26);c.lineTo(op.x+27,op.y-22);c.lineTo(op.x+33,op.y-31);c.stroke()}}
   if(sl.i===u.slots.length-1){c.fillStyle='rgba(240,228,200,.55)';c.font=`11px ${FONT}`;c.textAlign='center';c.fillText('deck '+u.deck.length,col.x+50,PORY-40)}}
+ statusGrids(true);
  if(drag)chain(drag.x0,drag.y0,ptr.x,ptr.y,ELEM[SK[drag.k].el].col);
  gear(GEAR.x,GEAR.y,plan);winRate(plan);
  leftPanel();
@@ -89,10 +91,26 @@ function elCol(el){return ELEM[el]?ELEM[el].col:'#fff'}
 function numTag(x,y,n){c.fillStyle='#f0c060';c.font=`bold 24px ${FONT}`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='#1a0e08';c.strokeText(n,x,y);c.fillText(n,x,y)}
 function resOrb(x,y,r,v){const pos=v>=0;const g=c.createRadialGradient(x-4,y-5,2,x,y,r);g.addColorStop(0,pos?'#cfe8ff':'#f0d0ff');g.addColorStop(.5,pos?'#3a7ae8':'#8a3ab0');g.addColorStop(1,pos?'#0c2a6a':'#2a0c3a');
  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle=v<=-25?'#ff5050':v>=25?'#fff0a0':'#0c0a10';c.lineWidth=2.5;c.stroke();c.fillStyle='#fff';c.font=`bold ${Math.round(r*.85)}px ${FONT}`;c.textAlign='center';c.fillText((v>0?'+':'')+v,x,y+r*.3)}
-function under(u){const q=Math.max(.8,u.k/.8);if(u.side==='enemy'){c.font=`bold 13px ${FONT}`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.strokeText('Lv '+u.lv,u.x,u.y+44);c.fillStyle='#ffd0a0';c.fillText('Lv '+u.lv,u.x,u.y+44)}c.font=`bold ${Math.round(17*Math.min(1.35,q))}px ${FONT}`;c.textAlign='right';c.lineWidth=4;c.strokeStyle='#120808';c.strokeText(u.hp,u.x-50*q,u.y+10);c.fillStyle='#ff7a4a';c.fillText(u.hp,u.x-50*q,u.y+10);
+function under(u){const q=Math.max(.8,u.k/.8);if(u.side==='enemy'){c.font=`bold 13px ${FONT}`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.textAlign='left';c.strokeText('Lv '+u.lv,u.x+80*q,u.y+9);c.fillStyle='#ffd0a0';c.fillText('Lv '+u.lv,u.x+80*q,u.y+9)}c.font=`bold ${Math.round(17*Math.min(1.35,q))}px ${FONT}`;c.textAlign='right';c.lineWidth=4;c.strokeStyle='#120808';c.strokeText(u.hp,u.x-50*q,u.y+10);c.fillStyle='#ff7a4a';c.fillText(u.hp,u.x-50*q,u.y+10);
  resOrb(u.x+60*q,u.y+4,15*Math.min(1.35,q),u.res);
  const x=u.x-45,y=u.y+18;c.fillStyle='rgba(0,0,0,.75)';c.fillRect(x,y,90,8);c.fillStyle=u.side==='ally'?'#5ad07a':'#e8443a';c.fillRect(x+1,y+1,88*u.hp/u.mhp,6);
- const ks=Object.keys(u.st);ks.forEach((k,i)=>{const sx=x+(i%6)*16,sy=y+11+Math.floor(i/6)*16;c.fillStyle=ST[k].col;c.beginPath();c.roundRect(sx,sy,14,14,3);c.fill();c.fillStyle='#111';c.font=`bold 8px ${FONT}`;c.textAlign='center';c.fillText(k.slice(0,2),sx+7,sy+7);c.fillText(u.st[k].p,sx+7,sy+13)})}
+}
+// status grid under the HP bar. Drawn after every sprite so it is never hidden; units whose grid would run into the
+// dashboard (front row) use one wide row and are drawn on top of the dashboard edge.
+function gridSpec(u){const L=stList(u);if(!L.length)return null;const sz=Math.round(36*Math.min(1.2,Math.max(.9,u.k/.72)));const y=u.y+29;const rows=Math.ceil(L.length/4);
+ const low=y+rows*sz*1.08>438;return {L,y,sz,low,cols:low?Math.max(4,Math.min(5,L.length)):4,szz:low?Math.round(sz*.9):sz}}
+function statusGrids(low){for(const u of U){if(u.hp<=0)continue;const g=gridSpec(u);if(!g||g.low!==low)continue;const s=g.szz;
+ drawStatusGrid(u.x,g.y,g.L,{size:s,cols:g.cols,gx:s*1.42,gy:s*1.06,align:'center',inner:1,ns:.54})}}
+// status grid entries (Limbus layout: Potency bottom-left, Count bottom-right). Main debuffs first, then other debuffs, buffs, resources.
+const ST_NOP=['Stun','Seated','Encore','Taunt','Ward','Electroplate','Pledge'],ST_NOC=['Stun','Seated'];
+function stList(u){const ord=k=>{const K=STATUS_ICON_KIND[k];return K==='main'?0:ST[k].d?1:ST[k].mech?3:2};
+ const L=Object.keys(u.st).filter(k=>ST[k]).sort((a,b)=>ord(a)-ord(b)).map(k=>({k,p:ST_NOP.includes(k)?null:u.st[k].p,c:ST_NOC.includes(k)?null:u.st[k].c}));
+ if(u.panic)L.unshift({k:'Panic',p:null,c:null});return L}
+// tooltip text per owner (Garrick's battery and the Identity Charge share one icon)
+function stTip(u,k){return k==='Charge'&&u.side==='ally'&&ST.Charge.tipA?ST.Charge.tipA:ST[k].tip}
+function stLabel(u,k){const e=u.st[k],s=ST[k];if(s.mech)return k+' '+e.p;if(ST_NOC.includes(k))return k;if(['Taunt','Ward','Electroplate','Pledge'].includes(k))return k+' (Count '+e.c+')';return k+' '+e.p+(s.pct?'%':'')+' (Count '+e.c+')'}
+function stIconURL(k){const id='si_'+k;if(!ICONURL[id])ICONURL[id]=url(statusIcon(k,64));return ICONURL[id]}
+function stRow(u,k){return `<div class="st"><img src="${stIconURL(k)}" style="width:40px;height:40px;vertical-align:-12px;margin-right:8px"><b>${esc(stLabel(u,k))}</b><br><span class="tip">${esc(stTip(u,k))}</span></div>`}
 function hexPath(x,y,r){const p=new Path2D();for(let i=0;i<6;i++){const a=i/6*6.283+Math.PI/6;p.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}p.closePath();return p}
 function portrait(u,x,y,sl){const r=46,P=hexPath(x,y,r);c.save();c.fillStyle='#1a0e0c';c.fill(P);c.clip(P);c.drawImage(IMG['por_'+u.key],x-46,y-46,92,92);if(u.hp<=0){c.fillStyle='rgba(0,0,0,.7)';c.fillRect(x-50,y-50,100,100)}c.restore();
  const def=sl&&sl.def;c.lineWidth=8;c.strokeStyle=def?'#bfeaf6':'#e8642a';c.stroke(P);c.lineWidth=2;c.strokeStyle='#1a0e08';c.stroke(hexPath(x,y,r+4));

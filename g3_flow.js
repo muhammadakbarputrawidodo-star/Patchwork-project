@@ -11,19 +11,17 @@ function allySlots(){return SLOTS.filter(z=>z.side==='ally'&&z.u.hp>0)}
 async function startTurn(){phase='upkeep';cueNext=null;banners=[];
  for(const u of U){u.cancel=0;u.clashB=0;u.headsB=0;u.fullCrack=0;u.mended=0;u.cueBy=null}
  for(const u of U){if(u.hp<=0)continue;
-  if(u.panic){u.panic=0;u.res=0;pop(u,'Resolve reset','#8ab8ff',1)}
-  if(u.st.Burn){dmg(u,u.st.Burn.p,null,'#ff8a3a');u.st.Burn.c--;if(!u.st.Burn.c)delete u.st.Burn}
+  if(u.panic){u.panic=0;u.res=0;u.panicImm=turn;pop(u,'Resolve reset','#8ab8ff',1)}
   if(u.st.Regen&&u.hp>0){u.hp=Math.min(u.mhp,u.hp+u.st.Regen.p);pop(u,'+'+u.st.Regen.p,'#8affb0')}
-  if(u.st.Inspired)gainRes(u,u.st.Inspired.p);else if(u.st.Dread)loseRes(u,u.st.Dread.p)}
- idUpkeep();for(const u of U){if(u.hp>0&&u.res<=RMIN){u.panic=1;pop(u,'PANIC','#ff5050');lg(u.n+' panics and cannot act this turn.');
-  const p=U.find(v=>v.key==='ps'&&v.hp>0);if(p&&eqId('ps')==='ps_base'&&u.side==='ally'&&u!==p)p.passHaste=1}}
+  if(u.st.Inspired)gainRes(u,u.st.Inspired.p)}
+ idUpkeep();for(const u of U){if(u.hp>0&&u.res<=RMIN&&canPanic(u)){u.panic=1;pop(u,'PANIC','#ff5050');lg(u.n+' panics and cannot act this turn.')}}
  if(BCUR.limit&&turn>BCUR.limit&&alive('enemy').length){result='DEFEAT';endWhy='A Mirror reached the van first.';phase='end';return}
  enemySpecials();if(checkEnd()===1)return;
  SLOTS=[];const cnt=allySlotCount();
  for(const u of alive('ally')){const n=cnt.get(u)||1;const pan=u.panic||(u.st.Seated?'seat':0);if(!pan)drawHand(u,n);u.slots=[];
   for(let i=0;i<n;i++){const sl={u,side:'ally',i,spd:rollSpd(u),opts:pan?[]:u.hand.slice(2*i,2*i+2),ci:-1,def:0,target:null,panic:pan,done:0};
-   if(i===0&&u.key==='wm'&&turn===1)sl.spd+=2;if(i===0&&u.passHaste)sl.spd+=2;u.slots.push(sl);SLOTS.push(sl)}
-  u.passHaste=0;u.spd=u.slots[0].spd}
+   if(i===0&&u.key==='wm'&&turn===1)sl.spd+=2;u.slots.push(sl);SLOTS.push(sl)}
+  u.spd=u.slots[0].spd}
  if(turn>=2&&turn<=4){const nw=[...cnt.keys()][turn-2];if(nw&&cnt.get(nw)===2)say('+1 Skill Slot: '+nw.n)}
  updMimic();
  for(const e of alive('enemy')){e.slots=[];for(let i=0;i<e.nsl;i++){const sl={u:e,side:'enemy',i,spd:rollSpd(e),skill:pickEnemySkill(e,i),target:null,done:0};sl.reflect=e.reflect;eIcon(sl.skill);e.slots.push(sl);SLOTS.push(sl)}e.spd=e.slots[0].spd}
@@ -77,6 +75,9 @@ async function runTurn(){if(phase!=='plan')return;phase='act';info&&closeInfo();
  for(const u of alive('ally')){if(!u.slots.length||u.slots[0].panic)continue;const rm=[];
   for(const sl of u.slots){if(sl.def)rm.push(2*sl.i);else if(sl.ci>=0){rm.push(2*sl.i+sl.ci);if(sl.i===0)LASTBY[u.key]=sl.opts[sl.ci]}}
   rm.sort((a,b)=>b-a).forEach(i=>u.hand.splice(i,1))}
+ // end of turn: Burn ticks (fixed damage), end-of-turn passives, then turn Counts
+ for(const u of U){if(u.hp>0&&u.st.Burn){const b=u.st.Burn;fixDmg(u,b.p,'#ff8a3a');if(--b.c<=0)delete u.st.Burn}}
+ idEndTurn();{const ce=checkEnd();if(ce===1)return;if(ce===2)wave=1}
  for(const u of U){if(u.hp<=0)continue;u.stunImm=u.st.Stun?1:0;u.seatImm=u.st.Seated&&!u.st.Seated.fresh?1:0;for(const k of Object.keys(u.st)){if(ST[k].kind==='turn'){if(u.st[k].fresh){delete u.st[k].fresh;continue}u.st[k].c--;if(u.st[k].c<=0)delete u.st[k]}}}
  turn++;banners=[];await sleep(300);if(wave){say('WAVE '+(WAVEI+1)+' / '+BCUR.waves.length);await sleep(900)}startTurn()}
 function checkEnd(){for(const e of alive('enemy')){const d=EDEF[e.kind];if(d.endAt&&e.hp<e.mhp*d.endAt){e.hp=0;pop(e,'Bobbin rams it!','#f0c060');for(const o of alive('enemy'))o.hp=0;endWhy='Bobbin roars in and rams the Tidecaller back into the canal!'}}
@@ -98,7 +99,6 @@ async function act(sl){const u=sl.u;u.spd=sl.spd;
  if(u.st.Stun){pop(u,'Stunned','#f0c828');await sleep(400);return}
  if(u.cancel){u.cancel=0;pop(u,'Cancelled','#d8d8e8');await sleep(350);return}
  if(u.st.Seated&&!u.st.Seated.fresh){pop(u,'Seated','#ff8a9a');await sleep(400);return}
- if(u.st.Bleed){dmg(u,u.st.Bleed.p,null,'#ff4a5a');u.st.Bleed.c--;if(!u.st.Bleed.c)delete u.st.Bleed;if(u.hp<=0){await sleep(350);return}}
  if(sl.side==='ally'){if(sl.def)return;// defense waits for an attacker
   const k=sl.opts[sl.ci],sk=SK[k];let t=sl.target;
   if(sk.sup){if(sk.tg==='ally'&&(!t||t.hp<=0))t=defaultTarget(k,u);camEvent(420,320,1.35);await sleep(250);u.pose=poseFor(u,sk);banners=[{u,sk,coins:[],age:0,side:'L'}];sk.sup(u,t);for(const v of (sk.tg==='allies'?alive('ally'):[t,u].filter((v,i,a)=>v&&a.indexOf(v)===i)))FXS.push({kind:'buff',ch:u.key,u:v,age:0,dur:1.3,sd:1+Math.random()*1e6|0});lg(u.n+' uses '+sk.n+(t?' → '+t.n:''));await sleep(650);u.pose=null;banners=[];camRelease();await sleep(150);return}
@@ -110,7 +110,7 @@ async function act(sl){const u=sl.u;u.spd=sl.spd;
  const sk=SK[sl.skill];let ts=sl.target&&sl.target.u.hp>0?sl.target:null;if(!ts)ts=pick(allySlots())||null;
  let t=ts?ts.u:pick(alive('ally'));if(!t)return;
  if(u.st.Strung){if(Math.random()<pot(u,'Strung')*.1){const o=alive('enemy').filter(v=>v!==u);if(o.length){t=pick(o);ts=null;pop(u,'Strung!','#e8e8f8')}}delete u.st.Strung}
- let hero=0;if(t.side==='ally'&&heroGuard===t){const b=U.find(v=>v.key==='bd'&&v.hp>0);if(b){heroGuard=null;t=b;ts=b.slots.find(z=>!z.done&&!z.def&&z.ci>=0)||b.slots[0];hero=1;add(b,'Strength',20,2,b);if(eqId('bd')==='bd_gk'){chargeGain(b,3);lg("Doorman's Duty: Baldric intercepts!")}else lg('The Hero Who Came: Baldric intercepts!')}}
+ let hero=0;if(t.side==='ally'&&heroGuard===t){const b=U.find(v=>v.key==='bd'&&v.hp>0);if(b){heroGuard=null;t=b;ts=b.slots.find(z=>!z.done&&!z.def&&z.ci>=0)||b.slots[0];hero=1;if(eqId('bd')==='bd_gk'){chargeGain(b,3);lg("Doorman's Duty: Baldric intercepts!")}else lg('The Hero Who Came: Baldric intercepts!')}}
  const pa=pairs.get(sl);
  if(pa&&pa.u.hp>0&&!pa.done&&!blocked(pa.u)&&pa===ts){pa.done=1;pa.u.spd=pa.spd;await doClash(pa.u,SK[pa.opts[pa.ci]],u,sk,'atk');return}
  if(t.side==='ally'&&ts&&!blocked(t)&&!sk.noclash){
