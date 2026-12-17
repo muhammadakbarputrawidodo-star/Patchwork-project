@@ -8,7 +8,8 @@ The lore files are in Indonesian (owner's notes); everything that appears in the
 2. `docs/lore/world_building_velmora.md` — the world: Velmora, Border, The Desert, The Lead, String, Hollow, The Lining, syndicates, contractors, Patchwork Company, The Silk, Bobbin.
 3. `docs/lore/character_profiles.md` — the trio's wounds, contradictions, philosophy and arcs. **Use it for the inner life, not for speech style** (speech style changed in Script v2, see §3).
 4. `docs/lore/chapter1_enemies.md`, `docs/lore/base_hollow.md` — enemy roster and Hollow mechanics/lore.
-5. `docs/lore/chapter1_outline.md` — an **older** draft (Thimblewick, Bellwarden, Gildmere). Superseded by Script v2; only mine it for ideas.
+5. `docs/lore/chapters_2_4_plan.md` — approved direction for Chapters 2–4 (follow it; ask before changing a death, a special power or a new recurring faction).
+6. `docs/lore/chapter1_outline.md` — an **older** draft (Thimblewick, Bellwarden, Gildmere). Superseded by Script v2; only mine it for ideas.
 Open questions listed at the end of the world-building file are still undecided: never answer them in game text without asking the owner.
 
 ## 2. The world in ten lines
@@ -36,6 +37,8 @@ Each trio member has a hidden wound that a chapter can open (Chapter 1 used the 
 Baldric always arrives too late · the laughter Patcheson got at court was paid for · Whisperwyn lies to be kind.
 
 ## 4. Chapter structure (follow Chapter 1)
+- Each contractor chapter: a close person dies (at least one), caused by the contractor's own choice or special power; the boss is a Silk-bearer handed the Silk by The Prompters and mirrors the contractor's worst path. The 7 beats: Setup, Foreshadowing, Escalation, Revelation, Collapse, Resolution, Aftermath. See `docs/lore/chapters_2_4_plan.md`.
+- Recurring cast from Chapter 2: The Darning Corps (company troops, Captain Hemlock Saye), The Prompters (Hesper Vane), Rook Varga (mercenary rival). Contractors 7–12 do not exist yet.
 - ~11 scenes per chapter, 95–150 lines each, with battles in between (Chapter 1: 7 battles + boss).
 - Arc: arrival and comedy → a local person with a small, sad problem (Pip) → night/Silent Hour horror → syndicate or broker villain → The Lining → each trio member's wound exposed → a tragic boss who is the mirror of someone → quiet dawn → epilogue with The Voice.
 - The boss is pitiable, not evil for fun: give them a concrete lost thing (Ossian lost his daughter Lark; Row A Seat 13 was her seat).
