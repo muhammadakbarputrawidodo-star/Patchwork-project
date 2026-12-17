@@ -189,6 +189,7 @@ function drawSettings(){cover(bgCanvas('04_bobbin_silent'));c.fillStyle='rgba(8,
  btn(X+544,Y+478,220,50,'UNLOCK ALL STAGES',()=>{SAVE.cleared=Math.max(SAVE.cleared,10);saveGame();say2('All stages unlocked')},{fs:18});
  btn(X+290,Y+536,240,44,'+10,000 THIMBLES',()=>{SAVE.inv.thimble=(SAVE.inv.thimble||0)+10000;saveGame();say2('+10,000 Silver Thimbles (test)')},{fs:16,col:'#8af0a0'});
  c.fillStyle='rgba(240,228,200,.55)';c.font=`15px ${FONT}`;c.textAlign='left';c.fillText('Test button: adds gacha currency.',X+544,Y+566);
+ if(fsAvail())btn(X+Wd-400,Y+18,196,50,fsEl()?'FULLSCREEN: ON':'FULLSCREEN: OFF',fsToggle,{fs:18,fill:fsEl()?'#a8401a':undefined,col:fsEl()?'#ffd27a':'#8a5a30'});
  btn(X+Wd-190,Y+18,160,50,SETRET==='scene'?'◀ STORY':'◀ BACK',()=>{CONFIRM=0;if(SETRET==='scene'){MODE='scene';SETRET='menu'}else goMenu()},{fs:20});
  if(NOTE&&TNOW-NOTE.t<1.6){c.fillStyle='#8af0a0';c.font=`bold 20px ${FONT}`;c.textAlign='right';c.fillText(NOTE.x,X+Wd-34,Y+62)}}
 let NOTE=null;function say2(x){NOTE={x,t:TNOW}}
@@ -307,3 +308,37 @@ cv.addEventListener('pointerup',e=>{if(TRANS)return;const p=pt(e);
  if(MODE==='scene')sceneTap()});
 cv.addEventListener('pointermove',e=>{if(MODE!=='battle'){const p=pt(e);ptr.x=p.x;ptr.y=p.y}});
 
+// ---------- phone viewport fit + fullscreen ----------
+// Fit the 16:9 canvas to the area the browser really shows (mobile 100vh is taller than the visible
+// viewport when a toolbar is on screen) and letterbox it in the middle. #ov and pointer mapping read
+// cv.getBoundingClientRect(), so they follow automatically.
+const SAFE=document.getElementById('safe'),FSB=document.getElementById('fsb');let FITK='';
+function viewSize(){let w=window.innerWidth,h=window.innerHeight;const vv=window.visualViewport;
+ if(vv&&vv.scale<1.05){w=Math.min(w,Math.round(vv.width));h=Math.min(h,Math.round(vv.height))}
+ const cs=SAFE?getComputedStyle(SAFE):null,n=v=>parseFloat(v)||0;
+ const pl=cs?n(cs.paddingLeft):0,pr=cs?n(cs.paddingRight):0,pt_=cs?n(cs.paddingTop):0,pb=cs?n(cs.paddingBottom):0;
+ return {x:pl,y:pt_,w:Math.max(160,w-pl-pr),h:Math.max(90,h-pt_-pb)}}
+function fitGame(force){const v=viewSize(),k=v.x+','+v.y+','+v.w+','+v.h;if(k===FITK&&!force)return;FITK=k;
+ const s=Math.min(v.w/16,v.h/9),cw=Math.floor(s*16),ch=Math.floor(s*9);
+ Object.assign(cv.style,{position:'fixed',width:cw+'px',height:ch+'px',left:Math.round(v.x+(v.w-cw)/2)+'px',top:Math.round(v.y+(v.h-ch)/2)+'px',maxWidth:'none',maxHeight:'none'});
+ if(ov.style.display==='block')fitOv();placeFs()}
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function fsAvail(){const d=document;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return false;
+ try{if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)return false}catch(e){}return true}
+async function fsToggle(){const d=document,e=d.documentElement;
+ try{if(fsEl()){await (d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  else{if(e.requestFullscreen)await e.requestFullscreen({navigationUI:'hide'});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen();
+   try{await screen.orientation.lock('landscape')}catch(_){}}}catch(_){}
+ setTimeout(()=>fitGame(1),120);setTimeout(()=>fitGame(1),600)}
+const FS_IN='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f0d48a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>';
+const FS_OUT='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f0d48a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>';
+function placeFs(){if(!FSB)return;const show=fsAvail()&&(MODE==='title'||isHub())&&ov.style.display!=='block';
+ FSB.style.display=show?'flex':'none';if(!show)return;const on=!!fsEl(),ic=on?'out':'in';
+ if(FSB.dataset.ic!==ic){FSB.dataset.ic=ic;FSB.innerHTML=on?FS_OUT:FS_IN;FSB.setAttribute('aria-label',on?'Exit fullscreen':'Fullscreen');FSB.title=on?'Exit fullscreen':'Fullscreen'}
+ const r=cv.getBoundingClientRect();// in a side letterbox bar when there is room, else the canvas top-left corner (empty on title and hub)
+ FSB.style.left=Math.round(r.left>=54?r.left-50:r.left+6)+'px';FSB.style.top=Math.round(r.top+6)+'px'}
+if(FSB)FSB.addEventListener('click',e=>{e.stopPropagation();sfxClick();fsToggle()});
+['resize','orientationchange','fullscreenchange','webkitfullscreenchange'].forEach(ev=>window.addEventListener(ev,()=>{fitGame(1);setTimeout(()=>fitGame(1),300)}));
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fitGame(1);setTimeout(()=>fitGame(1),300)}));
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>fitGame());
+setTimeout(()=>{fitGame(1);setInterval(()=>{fitGame();placeFs()},250)},0);

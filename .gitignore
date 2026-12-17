@@ -4,3 +4,5 @@ id_test.html
 dist/
 /*.png
 __pycache__/
+!/icon-192.png
+!/icon-512.png
