@@ -3,6 +3,9 @@ let MODE='boot';
 const SAVEK='pwc.save.v1';
 const SAVE=(()=>{let d=null;try{d=JSON.parse(localStorage.getItem(SAVEK)||'null')}catch(e){}const o=Object.assign({cleared:0,pipStay:0,txt:1,bs:0,auto:0,autoB:0},d||{});o.lv=Object.assign({bd:1,ps:1,wm:1},o.lv||{});o.exp=Object.assign({bd:0,ps:0,wm:0},o.exp||{});o.inv=Object.assign({t1:0,t2:0,t3:0,t4:0},o.inv||{});o.got=o.got||{};return o})();
 function charLv(k){return SAVE.lv[k]||1}
+// sound bridge for sfx.js (outside this block): settings + which battle track to play
+window.__SAVE=SAVE;
+window.__BGMCTX=()=>({setret:SETRET,result:!!result,boss:!!(BCUR&&!BCUR.farm&&((BCUR.foes||[]).includes('ossian')||U.some(u=>u&&u.kind==='ossian')))});
 function saveGame(){try{localStorage.setItem(SAVEK,JSON.stringify(SAVE))}catch(e){}}
 function applySpeed(){SPEEDK=SAVE.bs?0.55:1}
 const STAGES=[

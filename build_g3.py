@@ -36,5 +36,5 @@ head='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="v
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head>
 <body><canvas id="game"></canvas><div id="ov"></div><div id="hint">Rotate your phone to landscape for a bigger battle screen.</div>'''
 open('battle_test.html','w').write(head+'<script>'+libs+'</script><script>'+open('itemart.js').read()+'</script><script>'+open('art.js').read()+'</script><script>'+open('sfx.js').read()+'</script><script>'+open('trio_ex.js').read()+'</script><script>'+open('kit_vn.js').read()+'</script><script>'+open('kit_bg.js').read()+'</script><script>'+open('kit_van.js').read()+'</script><script>'+icons+'\n'+open('defico.js').read()+'</script><script>'+game+'</script></body></html>')
-os.makedirs('dist',exist_ok=True);shutil.copy('battle_test.html','dist/index.html');shutil.copy('theme.mp3','dist/theme.mp3')
+os.makedirs('dist',exist_ok=True);shutil.copy('battle_test.html','dist/index.html');[shutil.copyfile(m,'dist/'+m) for m in ('theme.mp3','battle.mp3','boss.mp3')]
 print('ok: battle_test.html + dist/index.html')
