@@ -95,7 +95,7 @@ function sideIcon(x,y,kind,fn){const hov=ptr&&ptr.x>x&&ptr.x<x+56&&ptr.y>y&&ptr.
  else if(kind==='book'){c.lineWidth=2.5;c.strokeRect(-12,-14,24,28);c.beginPath();c.moveTo(-6,-6);c.lineTo(6,-6);c.moveTo(-6,0);c.lineTo(6,0);c.moveTo(-6,6);c.lineTo(2,6);c.stroke()}
  c.restore();BTNS.push({x,y,w:56,h:56,fn})}
 function skillDisc(sk,cx,cy,r,cnt,o={}){const S=SK[sk];c.save();
- c.fillStyle='#0e0a08';c.beginPath();c.arc(cx,cy,r+5,0,7);c.fill();c.strokeStyle=o.lock?'#4a4038':ELEM[S.el].col;c.lineWidth=3;c.stroke();
+ const E=ELEM[S.el];c.fillStyle='#0e0a08';c.beginPath();c.arc(cx,cy,r+5,0,7);c.fill();if(!o.lock){c.fillStyle=E.dk;c.globalAlpha=.55;c.beginPath();c.arc(cx,cy,r+2,0,7);c.fill();c.globalAlpha=1}c.strokeStyle=o.lock?'#4a4038':E.col;c.lineWidth=3;c.beginPath();c.arc(cx,cy,r+5,0,7);c.stroke();
  c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();if(o.lock)c.globalAlpha=.35;c.drawImage(ICONSALL[sk],cx-r*1.1,cy-r*1.1,r*2.2,r*2.2);c.restore();
  if(!S.sup&&!o.lock){c.fillStyle='#f4ead6';c.font=`bold ${Math.round(r*.62)}px ${FONT}`;c.textAlign='right';c.lineWidth=5;c.strokeStyle='#0e0a08';c.strokeText(S.B,cx-r-8,cy+r*.22);c.fillText(S.B,cx-r-8,cy+r*.22);
   c.fillStyle=ELEM[S.el].dk;c.strokeStyle=ELEM[S.el].col;c.lineWidth=2;c.beginPath();c.roundRect(cx-18,cy-r-14,36,20,4);c.fill();c.stroke();c.fillStyle='#fff';c.font=`bold 13px ${FONT}`;c.textAlign='center';c.fillText('+'+S.C,cx,cy-r+1)}

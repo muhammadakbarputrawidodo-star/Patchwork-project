@@ -7,7 +7,7 @@ function buildCaches(){const S=.36;
  IMG.bd_slash=A(ATK.bd_slash);IMG.bd_blunt=A(ATK.bd_blunt);IMG.bd_buff=A(ATK.bd_buff);IMG.bd_def=A(ATK.bd_def);
  IMG.ps_slash=A(ATK.ps_slash);IMG.ps_blunt=A(ATK.ps_blunt);IMG.ps_proj=A(ATK.ps_proj);IMG.ps_buff=A(ATK.ps_buff);
  IMG.wm_slash=A(ATK.wm_slash);IMG.wm_proj=A(ATK.wm_proj);IMG.wm_buff=A(ATK.wm_buff);IMG.wm_def=A(ATK.wm_def);
- for(const I of ALL.concat(ICONS_DEF)){ICONSALL[I.key]=offR(120,120,()=>{c.translate(60,60);framed(I,50)})}
+ for(const I of ALL.concat(ICONS_DEF)){const S=SK[I.key];ICONSALL[I.key]=offR(120,120,()=>{c.translate(60,60);framed(S&&S.el&&S.el!==I.el?Object.assign({},I,{el:S.el}):I,50)})}
  for(const k of ['bd','ps','wm']){const hy=k==='wm'?-296:-344;IMG['por_'+k]=offR(110,110,()=>{c.translate(55,55+(-hy)*.5-10);c.scale(.5,.5);(k==='bd'?battleBD:k==='ps'?battlePS:battleWM)({})})}
  const coin=(f)=>offR(60,60,()=>{c.translate(30,30);c.scale(.11,.11);f()});
  IMG.cH=coin(coinHeads);IMG.cT=coin(coinTails);IMG.cB=coin(coinLost);IMG.uH=coin(unbHeads);IMG.uC=coin(unbCracked);
