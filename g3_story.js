@@ -1,7 +1,7 @@
 // ================= Title · menus · story stages · cutscenes =================
 let MODE='boot';
 const SAVEK='pwc.save.v1';
-const SAVE=(()=>{let d=null;try{d=JSON.parse(localStorage.getItem(SAVEK)||'null')}catch(e){}const o=Object.assign({cleared:0,pipStay:0,txt:1,bs:0,auto:0,autoB:0},d||{});o.lv=Object.assign({bd:1,ps:1,wm:1},o.lv||{});o.exp=Object.assign({bd:0,ps:0,wm:0},o.exp||{});o.inv=Object.assign({t1:0,t2:0,t3:0,t4:0},o.inv||{});o.got=o.got||{};return o})();
+const SAVE=(()=>{let d=null;try{d=JSON.parse(localStorage.getItem(SAVEK)||'null')}catch(e){}const o=Object.assign({cleared:0,pipStay:0,txt:1,bs:0,auto:0,autoB:0},d||{});o.lv=Object.assign({bd:1,ps:1,wm:1},o.lv||{});o.exp=Object.assign({bd:0,ps:0,wm:0},o.exp||{});o.inv=Object.assign({t1:0,t2:0,t3:0,t4:0},o.inv||{});o.got=o.got||{};o.farmWon=o.farmWon||{};return o})();
 function charLv(k){return SAVE.lv[k]||1}
 // sound bridge for sfx.js (outside this block): settings + which battle track to play
 window.__SAVE=SAVE;
@@ -275,7 +275,7 @@ function startBattle(id){BCUR=BTL[id];BCUR.id=id;BCUR.waves=null;FARMRUN=null;co
 let RES=null;
 function resultShow(){if(!RES){RES={t:TNOW,rw:null};const win=result==='VICTORY';
   if(win){RES.bexp=battleExp(BCUR.lv||1);for(const k of ['bd','ps','wm'])addExp(k,RES.bexp);saveGame()}
-  if(win&&FARMRUN){const t=FARMRUN.tier;const rw={};for(const k in t.rw)rw[k]=t.rw[k];if(t.bonus&&Math.random()<t.bonus.p)rw[t.bonus.k]=(rw[t.bonus.k]||0)+1;giveItems(rw);FARMRUN.bexp+=RES.bexp;FARMRUN.done++;for(const k in rw)FARMRUN.gain[k]+=rw[k];RES.rw=rw;saveGame();
+  if(win&&FARMRUN){const t=FARMRUN.tier;const rw=farmRoll(t);SAVE.farmWon[t.id]=1;giveItems(rw);FARMRUN.bexp+=RES.bexp;FARMRUN.done++;for(const k in rw)FARMRUN.gain[k]+=rw[k];RES.rw=rw;saveGame();
    if(AUTOB&&FARMRUN.done<FARMRUN.total)RES.autoNext=TNOW+2.2}
   else if(win&&!FARMRUN&&!SAVE.got[BCUR.id]){SAVE.got[BCUR.id]=1;RES.rw=BATTLE_RW[BCUR.id];RES.first=1;giveItems(RES.rw);saveGame()}}
  const t=TNOW-RES.t;c.fillStyle=`rgba(0,0,0,${Math.min(.72,t*1.4)})`;c.fillRect(0,0,W,H);

@@ -70,10 +70,30 @@ function drawFarm(){cover(bgCanvas('09_canal'));c.fillStyle='rgba(8,4,3,.8)';c.f
  [1,5,10].forEach((n,i)=>btn(DX+20+i*112,DY+334,102,38,'×'+n,()=>{FSEL.count=n},{fs:16,fill:FSEL.count===n?'#5a2a10':undefined}));
  c.fillStyle='#ffd27a';c.font=`bold 14px ${FONT}`;c.textAlign='left';c.fillText('TOTAL IF ALL ARE WON',DX+20,DY+402);const tot={};for(const k in t.rw)tot[k]=t.rw[k]*FSEL.count;itemRow(DX+183,DY+432,tot,.85);
  c.fillStyle='#c8b48c';c.font=`13px ${FONT}`;c.textAlign='left';if(thm)c.fillText('= '+(Math.floor(tot.thimble/COST1*10)/10)+' × Weave 1  ·  '+(tot.thimble/COST10*100).toFixed(0)+'% of a Weave 10',DX+20,DY+466);else{const ex=ITK.reduce((a,k)=>a+(tot[k]||0)*ITEMS[k].exp,0);c.fillText('= '+ex+' EXP to share between the contractors',DX+20,DY+466)}
- btn(DX+20,DY+486,326,40,'Auto battle: '+(AUTOB?'ON':'OFF'),()=>{AUTOB=AUTOB?0:1;SAVE.autoB=AUTOB;saveGame()},{fs:17,fill:AUTOB?'#5a2a10':undefined});
- btn(DX+20,DY+538,326,60,open?'START':'LOCKED',()=>fadeTo(()=>startFarm(t,FSEL.count)),{fs:28,fill:'#a8401a',col:'#ffd27a',dis:open?0:1});
+ btn(DX+20,DY+476,326,44,'Auto battle: '+(AUTOB?'ON':'OFF'),()=>{AUTOB=AUTOB?0:1;SAVE.autoB=AUTOB;saveGame()},{fs:17,fill:AUTOB?'#5a2a10':undefined});
+ if(open){btn(DX+20,DY+528,158,60,'START',()=>fadeTo(()=>startFarm(t,FSEL.count)),{fs:28,fill:'#a8401a',col:'#ffd27a'});farmSkipBtn(DX+188,DY+528,158,60,t,FSEL.count);
+  const won=farmWon(t),cost=FSEL.count*SKIPC,have=SAVE.inv.thimble||0;c.textAlign='center';c.font=`bold 13px ${FONT}`;
+  if(NOTE&&TNOW-NOTE.t<2){c.fillStyle='#ff9a7a';c.fillText(NOTE.x,DX+183,DY+604,330)}
+  else if(!won){c.fillStyle='#c8b48c';c.fillText('Win this tier once to unlock Skip',DX+183,DY+604,330)}
+  else{c.fillStyle=have>=cost?'#c8b48c':'#ff9a7a';c.fillText('Skip: instant rewards · '+SKIPC+' Thimbles per battle (you have '+have.toLocaleString('en-US')+')',DX+183,DY+604,330)}}
+ else btn(DX+20,DY+528,326,60,'LOCKED',null,{fs:28,dis:1});
  if(FARMSUM&&TNOW-FARMSUM.t<6){const a=Math.min(1,(6-(TNOW-FARMSUM.t)));c.save();c.globalAlpha=a;c.fillStyle='rgba(12,8,6,.96)';c.strokeStyle='#8af0a0';c.lineWidth=2.5;c.beginPath();c.roundRect(350,520,520,170,14);c.fill();c.stroke();
-  c.fillStyle='#8af0a0';c.font=`bold 20px ${FONT}`;c.textAlign='center';c.fillText('FARMING DONE · '+FARMSUM.won+' / '+FARMSUM.total+' WON',610,556);itemRow(610,600,FARMSUM.gain,1);c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText(FARMSUM.gain.thimble?'Spend Thimbles at THE LOOM.':'Spend materials in CHARACTER to level up.',610,664);c.restore()}}
+  c.fillStyle='#8af0a0';c.font=`bold 20px ${FONT}`;c.textAlign='center';c.fillText('FARMING DONE · '+(FARMSUM.skip?FARMSUM.won+' BATTLES SKIPPED':FARMSUM.won+' / '+FARMSUM.total+' WON'),610,556);itemRow(610,600,FARMSUM.gain,1);c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.textAlign='center';c.fillText(FARMSUM.skip?'SKIPPED · paid '+FARMSUM.cost+' Silver Thimbles · +'+FARMSUM.bexp+' battle EXP for each contractor':FARMSUM.gain.thimble?'Spend Thimbles at THE LOOM.':'Spend materials in CHARACTER to level up.',610,664,500);c.restore()}}
+// reward for one won farm battle (shared by real wins and Skip)
+function farmRoll(t){const rw={};for(const k in t.rw)rw[k]=t.rw[k];if(t.bonus&&Math.random()<t.bonus.p)rw[t.bonus.k]=(rw[t.bonus.k]||0)+1;return rw}
+const SKIPC=10;// Silver Thimbles per skipped battle
+function farmWon(t){return !!(SAVE.farmWon&&SAVE.farmWon[t.id])}
+function farmSkip(t,n){if(!t||!farmTierOpen(t))return 'locked';SAVE.farmWon=SAVE.farmWon||{};if(!farmWon(t)){say2m('Win this tier once to unlock Skip');return 'notwon'}
+ const cost=n*SKIPC,have=SAVE.inv.thimble||0;if(have<cost){say2m('Not enough Silver Thimbles ('+have+' / '+cost+')');return 'poor'}
+ SAVE.inv.thimble=have-cost;const gain={t1:0,t2:0,t3:0,t4:0,thimble:0},ex=battleExp(t.lv||1);
+ for(let i=0;i<n;i++){for(const k of ['bd','ps','wm'])addExp(k,ex);const rw=farmRoll(t);giveItems(rw);for(const k in rw)gain[k]=(gain[k]||0)+rw[k]}
+ saveGame();FARMRUN=null;FARMSUM={gain,won:n,total:n,t:TNOW,skip:1,cost,bexp:ex*n};return 'ok'}
+function farmSkipBtn(x,y,w,h,t,n){const won=farmWon(t),cost=n*SKIPC,ok=won&&(SAVE.inv.thimble||0)>=cost;const hov=ok&&ptr&&ptr.x>x&&ptr.x<x+w&&ptr.y>y&&ptr.y<y+h;c.save();
+ c.fillStyle=ok?(hov?'#3a2014':'rgba(26,14,10,.9)'):'rgba(30,22,20,.7)';c.strokeStyle=ok?'#c8963a':'#5a4a40';c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,12);c.fill();c.stroke();c.textAlign='center';
+ if(!won){lockIcon(x+30,y+h/2+6,.7);c.fillStyle='#7a6a60';c.font=`bold 22px ${FONT}`;c.fillText('SKIP ×'+n,x+w/2+14,y+h/2+8)}
+ else{c.fillStyle=ok?'#f4ead6':'#7a6a60';c.font=`bold 21px ${FONT}`;c.fillText('SKIP ×'+n,x+w/2,y+25);c.globalAlpha=ok?1:.5;c.drawImage(itemImg('thimble'),x+w/2-38,y+30,24,24);c.globalAlpha=1;c.fillStyle=ok?'#ffd27a':'#a87a6a';c.font=`bold 17px ${FONT}`;c.textAlign='left';c.fillText(String(cost),x+w/2-10,y+48)}
+ c.restore();BTNS.push({x,y,w,h,fn:()=>{if(farmSkip(t,n)==='ok')FARMSUM.t=TNOW}})}
+window.__PW&&(window.__PW.farmSkip=(L,i,n)=>farmSkip(({FARM,FARMT})[L][0].tiers[i],n),Object.defineProperty(window.__PW,'FARMSUM',{get:()=>FARMSUM}),window.__PW.farmWon=()=>SAVE.farmWon);
 function startFarm(t,n){FARMRUN={tier:t,total:n,done:0,gain:{t1:0,t2:0,t3:0,t4:0,thimble:0},bexp:0};FARMSUM=null;
  BCUR={n:t.n,lv:t.lv,waves:t.waves.map(w=>w.slice()),foes:t.waves[0].slice(),bg:t.bg,id:t.id,farm:1};
  for(const k of new Set(t.waves.flat()))buildEnemy(k);battleBG(t.bg);applySpeed();MODE='battle';result=null;U=[];SLOTS=[];phase='loadout';
