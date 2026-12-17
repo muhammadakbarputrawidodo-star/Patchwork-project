@@ -12,6 +12,10 @@ The lore files are in Indonesian (owner's notes); everything that appears in the
 6. `docs/lore/chapter1_outline.md` — an **older** draft (Thimblewick, Bellwarden, Gildmere). Superseded by Script v2; only mine it for ideas.
 Open questions listed at the end of the world-building file are still undecided: never answer them in game text without asking the owner.
 
+## 1b. Terminology
+- Members of Patchwork Company are called **Patches** (singular **Patch**), never "Sinners". UI numbering: *Patch No. 1 · Baldric*. Outsiders who look down on them (Rook Varga, some Darners) call them **Scraps**.
+- "Contractor" stays the general profession in Velmora; a Patch is a contractor of Patchwork Company.
+
 ## 2. The world in ten lines
 - Velmora: six great cities inside the **Border**; outside is **The Desert**. Each city is run by a company with an **Extraction**; kings are figureheads. Above all sits the unseen **The Lead**.
 - Everyone carries a **String** (mental thread). Strings power **Loomtech** (brass, wood, stained glass, cloth — medieval-looking tech).
@@ -38,6 +42,7 @@ Baldric always arrives too late · the laughter Patcheson got at court was paid 
 
 ## 4. Chapter structure (follow Chapter 1)
 - Each contractor chapter: a close person dies (at least one), caused by the contractor's own choice or special power; the boss is a Silk-bearer handed the Silk by The Prompters and mirrors the contractor's worst path. The 7 beats: Setup, Foreshadowing, Escalation, Revelation, Collapse, Resolution, Aftermath. See `docs/lore/chapters_2_4_plan.md`.
+- **Trauma on the road:** on the way to a Patch's own chapter, that Patch shows trauma symptoms before the city is even in sight (table in `docs/lore/chapters_2_4_plan.md`, section "Trauma di perjalanan"). Write them as small actions, not speeches, so they work as fair foreshadowing.
 - Recurring cast from Chapter 2: The Darning Corps (company troops, Captain Hemlock Saye), The Prompters (Hesper Vane), Rook Varga (mercenary rival). Contractors 7–12 do not exist yet.
 - ~11 scenes per chapter, 95–150 lines each, with battles in between (Chapter 1: 7 battles + boss).
 - Arc: arrival and comedy → a local person with a small, sad problem (Pip) → night/Silent Hour horror → syndicate or broker villain → The Lining → each trio member's wound exposed → a tragic boss who is the mirror of someone → quiet dawn → epilogue with The Voice.

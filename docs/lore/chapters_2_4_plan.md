@@ -59,6 +59,21 @@ Tragedi Limbus bukan sekadar kematian, tapi saat seseorang harus terus hidup set
 | 4 · Whisperwyn | **Lissome**, adiknya | Untuk pertama kali memilih sendiri: berdiri di depan Tether yang diarahkan ibu mereka ke Whisperwyn | Satu-satunya orang yang tahu rasanya dikosongkan seperti dia | Pilihan bebas pertama Lissome adalah mati |
 | 4 · Whisperwyn | **Concordia Wyn**, ibunya (tidak mati, lebih buruk) | Dilebur menjadi lilin oleh The Waxwork Choir dan dinyalakan di meja makan keluarga | Kesempatan untuk tahu apakah ibunya pernah benar-benar mencintainya | Ibu yang tidak pernah membiarkan anaknya pergi kini tidak bisa pergi selamanya |
 
+## Trauma di perjalanan
+
+Anggota Patchwork Company disebut **Patches**: potongan kain sobek dari kota-kota berbeda yang dijahit menjadi satu. Setiap kali Bobbin menuju chapter milik seorang Patch, Patch itu mulai menunjukkan trauma sejak di perjalanan, sebelum kota itu terlihat. Seperti di Limbus, pemain merasakan sesuatu yang salah jauh sebelum tahu apa penyebabnya. Gejalanya juga menjadi foreshadowing yang adil.
+
+| Patch | Tujuan | Gejala di perjalanan | Reaksi tim |
+| --- | --- | --- | --- |
+| Baldric | Pentaris | Tidur memakai zirah lengkap. Terbangun berteriak menyebut nama yang tidak ia ingat. Terus menyuruh Bobbin ngebut: “We must not be late.” Lelucon dan ballad-nya makin keras dan makin sering, lalu ia membeku saat mendengar lonceng gereja dari kejauhan. | Patcheson ikut melawak supaya Baldric tidak melawak sendirian. Whisperwyn diam-diam tidur di kursi dekat Baldric. |
+| Patcheson | Tetrarch | Berhenti makan. Terus membetulkan letak mahkotanya. Menjadi sangat sopan dan formal, seperti di istana. Tertawa tanpa sebab lalu berhenti mendadak. Tersentak setiap kali ada yang bertepuk tangan atau tertawa. Bermimpi jatuh. | Baldric sengaja melontarkan lelucon jelek supaya Patcheson tertawa sungguhan. Tidak berhasil. |
+| Whisperwyn | Hexalune | Makin pendiam dan makin sering berbohong. Mengatur semua orang lebih keras dari biasanya. Melukis ulang air mata di wajahnya berkali-kali. Hidungnya berdarah setiap kali melihat terlalu banyak String. Mata spiralnya menyala sendiri di luar battle. | Patcheson mulai menolak perintahnya, dan itu menanam benih Collapse di Chapter 4. |
+| Penjaga Lentera | Protheon (arc berikutnya) | Menatap papan registri di setiap stasiun. Mencoba mengucapkan namanya sendiri, tapi suaranya hilang setiap kali. Bayangannya makin terlambat mengikuti gerakannya. | Tim mulai menyadari bahwa mereka tidak pernah tahu namanya. |
+| Bulu Kuning | Tritessa (arc berikutnya) | Mulai rontok bulu. Bersembunyi di bawah kursi. Panik mencium bau bunga dan rumah kaca. Burung-burung berhenti mengikutinya. | Bobbin menolak membuka jendela sepanjang jalan. |
+| Sosok Berpayung | Deuterna (arc berikutnya) | Berhenti menulis. Insomnianya makin parah. Membuka payung di dalam van. Mendengar suara air yang tidak ada. Membolak-balik halaman buku catatan yang kosong. | Penjaga Lentera duduk di sebelahnya sepanjang malam tanpa bicara. |
+
+Pola untuk Patch 7–12 nanti sama: setiap Patch punya gejala sendiri yang mengarah ke luka di kota asalnya.
+
 ## Hal spesial dan kelemahan fatal
 
 Seperti The Sign milik Sinclair atau darah Bloodfiend Don Quixote, setiap contractor menyimpan satu kemampuan yang membuatnya istimewa, sekaligus satu kelemahan yang bisa menghancurkannya. Kemampuan itu terungkap di chapter mereka masing-masing, dan kelemahannya menjadi taruhan untuk chapter-chapter berikutnya.

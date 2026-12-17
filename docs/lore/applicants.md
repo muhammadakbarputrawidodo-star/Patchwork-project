@@ -1,4 +1,4 @@
-# Tiga pelamar (contractor 4–6)
+# Tiga pelamar (Patch No. 4–6)
 
 Bergabung bersama di awal Chapter 2. Nama belum ditentukan. Usia sekitar 30. Enam contractor berasal dari enam kota berbeda:
 trio dari Pentaris, Tetrarch, Hexalune; pelamar dari Protheon, Tritessa, Deuterna. Contractor 7–12 belum dirancang.
@@ -38,5 +38,7 @@ Penjaga Lentera garis vertikal (tubuh tipis + galah) · Bulu Kuning rendah dan r
 - **Sifat:** melankolis, puitis, bicara dengan kiasan. Contoh: *"An umbrella only proves it is raining. It has never once stopped the rain."*
 - **Kemampuan terpendam:** tidak ada. Ia manusia biasa yang jenius di antara orang-orang dengan kekuatan aneh; senjatanya adalah pengetahuan tentang cara kota-kota ini bekerja.
 - **Petunjuk di Chapter 1:** String-nya menjuntai jauh ke dalam air, karena kenangannya tergadai di dasar The Undertow.
+
+Trauma di perjalanan menuju kota asal masing-masing: lihat tabel "Trauma di perjalanan" di `chapters_2_4_plan.md`.
 
 Catatan: kemampuan terpendam adalah elemen cerita, bukan efek battle.
