@@ -55,7 +55,7 @@ function vnPortrait(key){if(VNP[key])return VNP[key];const [w,m]=key.split('|');
   if(mirror){c.setTransform(R,0,0,R,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(200,225,255,.28)';c.fillRect(0,0,560,760);
    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(120+i*80,0);c.lineTo(60+i*80+120,760);c.stroke()}c.globalCompositeOperation='source-over'}});
  VNP[key]=cv0;return cv0}
-let LOGO=null,VANSIDE=null,IDC={};
+let LOGO=null,IDC={};
 function idCardImg(k){if(!IDC[k])IDC[k]=offR(330,520,()=>VN.idCard(k,330,520));return IDC[k]}
 function mysteryCard(kind){const k='mys_'+kind;if(IDC[k])return IDC[k];IDC[k]=offR(330,520,()=>{
   const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'#1a1a22');g.addColorStop(1,'#050508');c.fillStyle=g;c.fillRect(0,0,330,520);
@@ -86,33 +86,15 @@ function goSettings(){MODE='settings';CONFIRM=0}
 let SEL=0,CONFIRM=0,THUMB={};
 function thumb(i){if(THUMB[i])return THUMB[i];const key=firstBG(i);if(!BGC[key]&&THUMB._busy===performance.now())return null;THUMB._busy=performance.now();THUMB[i]=offR(256,144,()=>{c.drawImage(bgCanvas(key),0,0,256,144)});return THUMB[i]}
 function firstBG(i){const n=STORY_NODES[i].find(n=>n.t==='bg'&&!(i===0&&n.k==='07_rail_border'));return n?n.k:'01_bobbin_dusk'}
-// moving rail road on the title screen (ties rush toward the camera, ground streams past the van)
-function drawTrack(t){const y0=432,Hh=288;c.save();
- c.fillStyle='rgb(20,9,6)';c.beginPath();c.moveTo(585,y0);c.lineTo(700,y0);c.lineTo(1130,720);c.lineTo(150,720);c.closePath();c.fill();
- const g=c.createLinearGradient(0,y0,0,720);g.addColorStop(0,'rgba(60,34,22,.9)');g.addColorStop(1,'rgba(20,9,6,0)');c.fillStyle=g;c.fillRect(585,y0,115,18);
- const gap=.42,sp=1.5,off=(t*sp)%gap;
- for(let k=120;k>=0;k--){const z=1+k*gap-off;if(z<.92)continue;const y=y0+Hh/z;if(y>735)continue;const f=(y-y0)/Hh;const xl=640-(640-200)*f,xr=640+(1080-640)*f,th=2+12*f;
-  c.fillStyle=`rgba(${48+30*f|0},${26+14*f|0},${18+8*f|0},${Math.min(1,.4+f)})`;c.fillRect(xl,y-th/2,xr-xl,th);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(xl,y+th/2-1,xr-xl,Math.max(1,th*.3))}
- [[628,240],[652,1040]].forEach(([xt,xb])=>{c.fillStyle='rgba(196,150,76,.85)';c.beginPath();c.moveTo(xt-.6,y0);c.lineTo(xt+.6,y0);c.lineTo(xb+4,720);c.lineTo(xb-4,720);c.closePath();c.fill()});
- // gravel streaming left along the ground line next to the track
- for(let i=0;i<46;i++){const sp2=420+(i%5)*60,x=1300-((t*sp2+i*137)%1400),y=640+(i*29%70);const f=(y-600)/120;c.fillStyle=`rgba(${90+i%40},${60+i%30},${44},${.35+.3*f})`;c.fillRect(x,y,2+f*3+(i%3),1.5+f*2)}
- // speed streaks
- c.strokeStyle='rgba(255,220,170,.10)';c.lineWidth=2;for(let i=0;i<8;i++){const x=1300-((t*900+i*190)%1500),y=600+i*13;c.beginPath();c.moveTo(x,y);c.lineTo(x+90,y);c.stroke()}
- c.restore()}
-function drawTitle(){const t=TNOW;cover(bgCanvas('07_rail_border'));c.fillStyle='rgba(10,4,4,.45)';c.fillRect(0,0,1280,720);
- // drifting thread sparks
- for(let i=0;i<40;i++){const x=(i*173+t*20*(1+i%3))%1340-30,y=720-((i*97+t*30*(1+i%4))%760);c.fillStyle=`rgba(255,${190+i%60},120,${.25+.2*Math.sin(t*2+i)})`;c.beginPath();c.arc(x,y,1.5+i%3,0,7);c.fill()}
- drawTrack(t);
- if(!VANSIDE){VANSIDE=[];for(let k=0;k<8;k++)VANSIDE.push(offR(450,210,()=>{c.scale(.5,.5);c.translate(450,380);VAN.bobbinSide(k*Math.PI/32)}))}
- const vx=780-Math.sin(t*.7)*6,vy=455+Math.abs(Math.sin(t*9))*2.5;
- // dust kicked up behind the wheels
- for(let i=0;i<10;i++){const f=((t*1.6+i/10)%1),x=vx+70-f*200,y=vy+196-f*18-(i%3)*4;c.fillStyle=`rgba(150,120,90,${.35*(1-f)})`;c.beginPath();c.arc(x,y,4+f*14,0,7);c.fill()}
- c.drawImage(VANSIDE[Math.floor(((t*7)%(Math.PI/4))/(Math.PI/32))%8],vx,vy,450,210);
+// title screen: the owner's illustration (static, cover-fit), logo + prompt in the dark left column
+function drawTitle(){const t=TNOW,im=ARTIMG.title;
+ if(im&&im.complete&&im.naturalWidth){const s=Math.max(1280/im.naturalWidth,720/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;c.drawImage(im,(1280-w)/2,(720-h)/2,w,h)}else{c.fillStyle='#0a0814';c.fillRect(0,0,1280,720)}
+ const g=c.createLinearGradient(0,0,640,0);g.addColorStop(0,'rgba(6,4,14,.78)');g.addColorStop(.6,'rgba(6,4,14,.42)');g.addColorStop(1,'rgba(6,4,14,0)');c.fillStyle=g;c.fillRect(0,0,640,720);
  if(!LOGO)LOGO=offR(420,320,()=>{c.translate(210,100);c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=16;VAN.logoLockup(1.05,'#f6e6c4')});
- c.drawImage(LOGO,640-210,22,420,320);
- c.fillStyle='rgba(246,230,196,.85)';c.font=`italic 22px Georgia,serif`;c.textAlign='center';c.fillText('Chapter 1 · Strings at Dusk',640,352);
- const a=.35+.65*Math.abs(Math.sin(t*2.2));c.save();c.globalAlpha=a;c.font=`bold 34px ${FONT}`;c.lineWidth=6;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('TOUCH TO START',640,470);c.fillStyle='#ffe0a0';c.fillText('TOUCH TO START',640,470);c.restore();
- c.fillStyle='rgba(240,228,200,.5)';c.font=`13px ${FONT}`;c.fillText('Patchwork Company · prototype build',640,704);
+ c.drawImage(LOGO,250-210,30,420,320);
+ c.fillStyle='rgba(246,230,196,.9)';c.font=`italic 22px Georgia,serif`;c.textAlign='center';c.fillText('Chapter 1 · Strings at Dusk',250,362);
+ const a=.35+.65*Math.abs(Math.sin(t*2.2));c.save();c.globalAlpha=a;c.font=`bold 34px ${FONT}`;c.lineWidth=6;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('TOUCH TO START',250,520);c.fillStyle='#ffe0a0';c.fillText('TOUCH TO START',250,520);c.restore();
+ c.fillStyle='rgba(240,228,200,.6)';c.font=`14px ${FONT}`;c.fillText('Patchwork Company · prototype build',250,700);
  BTNS.push({x:0,y:0,w:1280,h:720,fn:()=>fadeTo(goMenu)})}
 function drawMenuOld(){const t=TNOW;cover(bgCanvas('01_bobbin_dusk'));const g=c.createLinearGradient(0,0,1280,0);g.addColorStop(0,'rgba(8,4,3,.92)');g.addColorStop(.45,'rgba(8,4,3,.6)');g.addColorStop(1,'rgba(8,4,3,.25)');c.fillStyle=g;c.fillRect(0,0,1280,720);
  if(LOGO)c.drawImage(LOGO,95,14,300,229);
