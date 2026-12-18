@@ -2,7 +2,8 @@
 // Self-contained: playOssianCutscene(onDone) takes over the 1280x720 game canvas, plays ~73 s, then
 // removes its overlay canvas and calls onDone(). Tap = finish the typing / jump to the next subtitle,
 // SKIP (top right) = end now. Keys: Space/Enter advance, Esc skips.
-// Uses existing art only: bgCanvas, npcOssian, npcOssianHollow + oh* helpers, battle sprites, vnPortrait, jar.
+// Uses existing art only: bgCanvas (tight stage crop, no jar rows visible), npcOssian, npcOssianHollow + oh* helpers,
+// battle sprites, vnPortrait.
 // NOT in build_g3.py yet (preview only: tools/build_cutscene_preview.py).
 // The game code (g3_*.js) lives inside one block, so W/R/cv/MC/MODE/FONT are not visible here: the cutscene
 // draws on its own overlay canvas placed exactly over #game. Taps go to the overlay, the game underneath keeps
@@ -84,12 +85,8 @@ const CSO=(function(){
  function drawTeam(t,a){if(a<=0)return;c.save();c.globalAlpha=a;
   [[300,.5,battleWM,{}],[170,.54,battlePS,{}],[440,.56,battleBD,{feet:1}]].forEach(([x,s,f,p],i)=>{c.save();c.translate(x,GY+30);c.scale(s,s);
    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,4,110,18,0,0,7);c.fill();f(p);c.restore()});c.restore()}
- function drawJars(t){// a row of memory jars in the front seats; they crack one by one and their lights leak out
-  for(let i=0;i<9;i++){const x=80+i*140+(i%2)*30,y=GY+60+(i%2)*8;const ct=4+i*1.1,cr=t>ct;
-   jar(x,y,.75,['255,200,120','200,140,255','150,240,200','255,150,170','160,210,255','230,230,160'][i%6],0,!cr||t<44.5);
-   if(cr){c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.moveTo(x-8,y-30);c.lineTo(x+2,y-18);c.lineTo(x-4,y-8);c.lineTo(x+6,y);c.stroke()}}}
  function drawLights(t){if(t<4)return;const [cx,cy]=t<45?ossChest(t):[OX-40,GY-420];
-  for(let i=0;i<70;i++){const b=4+i*.55;if(t<b)continue;const age=t-b;const x0=80+hsh(i)*1120,y0=GY+40;
+  for(let i=0;i<70;i++){const b=4+i*.55;if(t<b)continue;const age=t-b;const x0=80+hsh(i)*1120,y0=GY+150;
    const col=['255,200,120','200,140,255','150,240,200','255,150,170','160,210,255','230,230,160'][i%6];
    let x=x0+Math.sin(age*1.7+i)*18,y=y0-age*70;
    // swirl toward the Silk from t=14, swallowed completely by 44.5
@@ -114,6 +111,15 @@ const CSO=(function(){
    const tight=lerp(1,.45,win(t,36,44.4));const x=OX+40+Math.cos(an)*360*tight,y=GY-40+dep*60*tight-Math.sin(t*2+i)*8;const s=1.4+dep*.35;
    const hi=i===li;const al=a0*(hi?1:.35+.25*(dep+1)/2);if(hi)glowAt2(x,y-60*s,90,'190,215,255',.45*a0);
    ohStranger(x,y,s*(hi?1.15:1),Math.sin(t+i)*.08,al)}}
+ // ---- background (screen space): a tight crop of the stage + curtains only. The jar rows of 13_vault_theatre
+ // start at y≈426 of the 1280x720 background, so the crop never goes below BGMAXY. Light parallax with the camera.
+ const BGMAXY=392,BGZ=1.85;
+ function drawBG(C,sx,sy){const img=bgCanvas(BG),k=img.width/1280;const z=BGZ*(1+(C.z-1)*.45),sw=1280/z,sh=720/z;
+  const cx=cl(640+(C.x-640)*.35,sw/2,1280-sw/2),y0=Math.max(0,BGMAXY-sh);
+  c.save();c.translate(sx*.6,sy*.6);c.drawImage(img,(cx-sw/2)*k,y0*k,sw*k,sh*k,-24,-14,1328,748);c.restore();
+  // heavy vignette so the cropped edges melt into black
+  const v=c.createRadialGradient(640,330,200,640,360,760);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.7,'rgba(0,0,0,.35)');v.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=v;c.fillRect(0,0,1280,720);
+  const fl=c.createLinearGradient(0,560,0,720);fl.addColorStop(0,'rgba(5,3,4,0)');fl.addColorStop(1,'rgba(5,3,4,.75)');c.fillStyle=fl;c.fillRect(0,560,1280,160)}
  // ---- overlays (screen space) ----
  function bars(t){const h=Math.round(72*eo(win(t,0,.8))*(1-win(t,END-1.2,END)*0));c.fillStyle='#050304';c.fillRect(0,0,1280,h);c.fillRect(0,720-h,1280,h)}
  function wrap(txt,max){const ws=txt.split(' '),out=[];let cur='';ws.forEach(w=>{const t2=cur?cur+' '+w:w;if(c.measureText(t2).width>max&&cur){out.push(cur);cur=w}else cur=t2});if(cur)out.push(cur);return out}
@@ -142,8 +148,8 @@ const CSO=(function(){
  // ---- one frame ----
  function frame(S){const t=S.t;c=MC;c.setTransform(R,0,0,R,0,0);c.fillStyle='#050304';c.fillRect(0,0,1280,720);
   const C=cam(t),sh=shake(t),sx=sh?(hsh(Math.floor(t*30))-.5)*2*sh:0,sy=sh?(hsh(Math.floor(t*30)+7)-.5)*2*sh:0;
+  drawBG(C,sx,sy);
   c.save();c.translate(640+sx,360+sy);c.scale(C.z,C.z);c.translate(-C.x,-C.y);
-  c.save();c.translate(640,360);c.scale(1.04,1.04);c.translate(-640,-360);c.drawImage(bgCanvas(BG),0,0,1280,720);c.restore();
   // mood: darker as the Silk takes over, cold blue tint
   const dk=.25+.35*win(t,6,20)+.15*win(t,30,44)-.25*win(t,47,52);c.fillStyle=`rgba(6,6,16,${cl(dk,0,.8)})`;c.fillRect(-100,-100,1480,920);
   glowAt2(OX,GY-300,520,'190,210,255',.12+.18*win(t,8,44));
@@ -155,7 +161,6 @@ const CSO=(function(){
   c.fillStyle=`rgba(200,210,235,${.18+.2*win(t,8,44)})`;[[-200,0,120,24],[-60,10,160,28],[120,6,140,22],[260,0,90,18]].forEach(([x,y,rx,ry],i)=>{c.beginPath();c.ellipse(OX+x+Math.sin(t*.7+i)*14,GY+y,rx,ry,0,0,7);c.fill()});
   drawSilk(t);drawStrangers(t,true);drawTickets(t);drawLights(t);
   drawTeam(t,t<14.2?1:t>45.5?win(t,46,48):1-win(t,14.2,15.4));
-  drawJars(t);
   if(t>=44.4&&t<47.4){const [bx,by]=t<45?ossChest(t):[OX-20,GY-380];ohBurst(bx,by,900*eo(win(t,44.4,45.6)),1-win(t,45.6,47.4))}
   c.restore();
   // screen-space FX

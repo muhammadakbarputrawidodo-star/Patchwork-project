@@ -4,7 +4,7 @@ Status: **preview only**, not in the game yet. Code: `cutscene_ossian.js` (`play
 Preview: `python3 tools/build_cutscene_preview.py`, then open `previews/cutscene_ossian.html`.
 Length: about **73 s** if nobody taps. Tap = finish the typing / jump to the next subtitle. SKIP (top right, 132×52) = end now.
 Keys: Space/Enter = next, Esc = skip. Taps are ignored during the transformation flash (44.5–49.2 s) and the first 1.8 s of the title card.
-Location: `13_vault_theatre` (the theatre in The Lining). Music: none of its own (silent cutscene); typewriter ticks use `sfxType`.
+Location: `13_vault_theatre` (the theatre in The Lining), shown only as a tight crop of the stage and curtains (zoom ≥1.85, crop never below y=392 of the background) plus a heavy vignette, so the memory-jar rows are never visible (owner request). Music: none of its own (silent cutscene); typewriter ticks use `sfxType`.
 
 Catatan lore: Ossian belum ingat Lark di sini (namanya baru kembali setelah Silk dicabut, sesuai Script v2).
 Baris 8 hanya menyinggung kursi Row A Seat 13 tanpa menyebut nama. Suara-suara di jar adalah kenangan orang lain
@@ -15,7 +15,7 @@ Baris 8 hanya menyinggung kursi Row A Seat 13 tanpa menyebut nama. Suara-suara d
 | Time (s) | Beat | Picture |
 |---|---|---|
 | 0.0–3.4 | Phase-1 defeat stagger | Fade in, letterbox bars slide in, hard shake. Ossian is knocked back and slumps; camera pushes in. Team in the foreground. |
-| 4–14 | Memories tear loose | Front-row jars crack one by one, coloured memory lights leak out, pawn tickets (SOLD, LOT, ADMIT ONE, No.612) fly from his coat. Silk threads start to rip out of his chest; trembling grows. |
+| 4–14 | Memories tear loose | Coloured memory lights rise into frame from below (the jars stay off-screen), pawn tickets (SOLD, LOT, ADMIT ONE, No.612) fly from his coat. Silk threads start to rip out of his chest; trembling grows. |
 | 14.2–31.5 | Strangers' happy days | Team fades out of shot. Grey stranger figures on strings circle him; the one who speaks glows. Memory lights swirl toward the Silk. Scene grows darker and colder. |
 | 31.8–36.5 | Seat 13 | Camera moves to an empty velvet seat under a spotlight, brass plate "A · 13", red scarf on the back. Ossian's sad VN portrait on the right. |
 | 36.8–44.4 | Breaking point | Back on Ossian. Threads wind around him like a cocoon, all lights are pulled into his chest, his body turns white. Camera push into the Silk. |
@@ -48,3 +48,20 @@ Baris 8 hanya menyinggung kursi Row A Seat 13 tanpa menyebut nama. Suara-suara d
 - The cutscene draws on its own overlay canvas over `#game` (the game code sits inside one block, so `MODE`/`MC` are not reachable from outside). The game underneath keeps running; call it between the phase-1 fight and the phase-2 fight and start phase 2 in `onDone`.
 - Not yet in `build_g3.py`. When it is added, put `cutscene_ossian.js` after the libs (it needs `npcOssian`, `npcOssianHollow`, `vnPortrait`, `bgCanvas`).
 - Battle music keeps playing under it; the owner can decide whether phase 2 should start with silence.
+
+## Ossian fight rework (owner decisions, not implemented yet)
+Nothing below is in the game yet. Engine work comes later, after the owner says so.
+
+- **Two separate phases.** The fight is split into Phase 1 and Phase 2 (two battles back to back).
+  - Phase 1 = **25 %** of Ossian's total HP. Phase 2 (The Unclaimed Lot) = **75 %** of total HP.
+  - The old mechanic "transforms at 50 % HP" is **removed**.
+- **Ossian fights alone**: no other enemies in either phase.
+- **Order of play:** team select → **boss intro** (`bossintro.js`, `playBossIntro(BOSS_INTRO.ossian, …)`, ~4 s, plays once) → Phase 1 → **transformation cutscene** (`playOssianCutscene`, this file) → Phase 2.
+- **Entering Phase 2:** Ossian's Resolve (sanity) is reset to **0** and **all debuffs on him are cleared**.
+- Open question for the owner: battle music during the cutscene — silence (stop the boss track, restart for Phase 2) or keep the track playing under it?
+
+## Boss intro (final bosses, all chapters)
+Code: `bossintro.js` → `playBossIntro(cfg, onDone)`, config table `BOSS_INTRO` (entry `ossian`). Preview: `python3 tools/build_bossintro_preview.py` → `previews/boss_intro_ossian.html`.
+Beats: 0–0.15 s black · 0.15–1.22 s eight crimson pawn-ticket ribbons with gold stitching slam in from the edges (one every 0.13 s, shake + low thud each) and stack into a square-and-diamond lattice · 1.22–1.30 s gold monocle with a SOLD ticket slams into the round hole (biggest shake) · hold to 1.62 s · hard cut to black at 1.72 s · emblem small and glowing red, title "OSSIAN PAWL", "The Keepsake Broker", tag "Chapter 1 · Final Contract", yellow epigraph · text fades 3.05–3.35 s · emblem lingers · fade out 3.6–4.0 s → `onDone()`. Tap/Space/Enter/Esc skips after 0.5 s (0.2 s fade).
+Epigraph: *"Every happy day here was borrowed. Tonight, the debt comes due."*
+A new final boss only adds one `BOSS_INTRO` entry (title, subtitle, tag, epigraph, colours, strip style, strip layout, emblem drawer).
