@@ -67,7 +67,7 @@ HP 52 + 2.3/lv · Defense mod -1 · Speed 3–6 · Elements Water / Shadow / Win
 
 **Passive · Pawned Laughter**
 
-- At the start of battle, every Keepsake ally gains Pledge 1 (2 turns).
+- At the start of battle, every Keepsake ally gains Pledge 1 (2 turns). When Fracture on an enemy deals damage, that enemy loses 1 Resolve.
 - At the start of every turn, the ally with the lowest HP heals 3 HP per Keepsake.
 - Once per turn, when another Keepsake ally spends 3+ Charge or Unique Charge in one skill, this unit gains Keepsake +1.
 

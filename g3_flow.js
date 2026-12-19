@@ -43,10 +43,20 @@ const PCACHE=new Map();
 function canClash(as,k,es){const sk=SK[k];if(!sk||sk.tg!=='enemy'||sk.sup||!es||!es.u||es.u.hp<=0||es.u.panic||es.u.st.Stun||es.done)return false;const ek=SK[es.skill];if(ek.tg!=='enemy'||ek.noclash)return false;return es.target===as||as.spd>es.spd}
 function simWin(a,sa,b,sb,n=400){let w=0;const ha=headsPct(a),hb=headsPct(b);const d=offLv(a,sa)-offLv(b,sb);const la=d>0?Math.floor(d/3):0,lb=d<0?Math.floor(-d/3):0;
  for(let k=0;k<n;k++){let ca=sa.nc,cb=sb.nc,ties=0,r=0;while(ca>0&&cb>0&&r<15){r++;let x=0,y=0;for(let i=0;i<ca;i++)if(Math.random()*100<ha)x++;for(let i=0;i<cb;i++)if(Math.random()*100<hb)y++;
-   const pa=sa.B+la+(a.clashB||0)+sa.C*x,pb=sb.B+lb+sb.C*y;if(pa===pb){if(++ties>=3){ca--;cb--;ties=0}continue}ties=0;if(pa>pb)cb--;else ca--}if(ca>0)w++}
+   const pa=sa.B+la+(a.clashB||0)+(sa.bP||0)+(sa.C+(sa.cP||0))*x,pb=sb.B+lb+(sb.bP||0)+(sb.C+(sb.cP||0))*y;if(pa===pb){if(++ties>=3){ca--;cb--;ties=0}continue}ties=0;if(pa>pb)cb--;else ca--}if(ca>0)w++}
  return w/n}
+// side-effect-free preview of conditional [On Use] bonuses (Clash/Coin/Base Power) for both sides of a Clash.
+// Runs use()/idUse() on a snapshot of every unit and the battle globals, then restores everything.
+function previewUse(a,ka,e,ke){const r={a:{bP:0,cP:0},e:{bP:0,cP:0}};const sa=SK[ka],se=ke?SK[ke]:null;if(!a||!e||!sa||!((sa.use)||isKeep(a)||(se&&se.use)))return r;
+ const snap=U.map(u=>{const o=Object.assign({},u);o.st={};for(const q in u.st)o.st[q]=Object.assign({},u.st[q]);return o});
+ const G={log:log.slice(),pops:pops.slice(),FXS:FXS.slice(),banners:banners.slice(),flash,heroGuard,heroUsed,lga:window.LGALL?LGALL.length:0,dbg:window.DBG?DBG.length:0};
+ try{const xa=newX(),xe=newX();if(sa.use)sa.use(a,e,xa);if(se&&se.use)se.use(e,a,xe);idUse(a,e,xa);if(se)idUse(e,a,xe);
+  r.a={bP:xa.baseP+xa.clashP+(e.orig===a.key?2:0),cP:xa.coinP};r.e={bP:xe.baseP+xe.clashP,cP:xe.coinP}}catch(err){}
+ finally{U.forEach((u,i)=>{const o=snap[i];for(const q of Object.keys(u))if(!(q in o))delete u[q];Object.assign(u,o)});
+  log=G.log;pops=G.pops;FXS=G.FXS;banners=G.banners;flash=G.flash;heroGuard=G.heroGuard;heroUsed=G.heroUsed;if(window.LGALL)LGALL.length=G.lga;if(window.DBG)DBG.length=G.dbg}
+ return r}
 function predict(as,k,es){const a=as.u,e=es.u;const key=[a.key,k,e.key,es.i,es.skill,a.res,e.res,turn,a.clashB||0].join('|');if(PCACHE.has(key))return PCACHE.get(key);
- const p=simWin(a,SK[k],e,SK[es.skill]);PCACHE.set(key,p);return p}
+ const pv=previewUse(a,k,e,es.skill);const p=simWin(a,Object.assign({},SK[k],pv.a),e,Object.assign({},SK[es.skill],pv.e));PCACHE.set(key,p);return p}
 function expDmg(s,k,t){const sk=SK[k];if(!sk.nc||sk.def||!t)return 0;const h=headsPct(s)/100;const n=sk.nc;const base=n*sk.B+sk.C*h*n*(n+1)/2;
  let m=dmgMult(s,t,sk)*(1+lvDmgMod(offLv(s,sk),defLv(t)));const mult=Math.min(sk.wt||1,alive('enemy').length);return base*m*mult}
 function autoPlan(quiet){if(phase!=='plan')return;const claimed=new Set();
@@ -54,7 +64,7 @@ function autoPlan(quiet){if(phase!=='plan')return;const claimed=new Set();
   const threats=enemySlots().filter(z=>z.target===sl);
   sl.opts.forEach((k,i)=>{const sk=SK[k];if(sk.sup)return;
    if(sk.tg==='enemy'){for(const es of enemySlots()){const ed=expDmg(u,k,es.u);let v=ed;
-     if(canClash(sl,k,es)&&!claimed.has(es)){const p=predict(sl,k,es);v=ed*p+(es.target===sl?p*6:0)-(1-p)*3}
+     if(canClash(sl,k,es)&&!claimed.has(es)){const p=predict(sl,k,es);const eu=tUnit(es.target)||u;v=ed*p+p*Math.max(es.target===sl?6:0,.8*expDmg(es.u,es.skill,eu))-(1-p)*3}
      v+=(1-es.u.hp/es.u.mhp)*.5;if(!best||v>best.v)best={i,t:es,v}}}
    else{const v=expDmg(u,k,alive('enemy')[0]);if(!best||v>best.v)best={i,t:null,v}}});
   // defend if a heavy hit is coming and no clash is available

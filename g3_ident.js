@@ -66,7 +66,7 @@ Object.assign(SK,{
 Object.assign(PASS,{
  gk:{n:"Doorman's Duty",d:['At the start of every turn, gain Charge +1.','When an ally gains Charge from Electroplate, that ally also gains Shield 4 (1 turn).','At the end of the turn, every enemy that has both Electroplate and Fracture gains +1 Fracture Count.'],icon:'doormans_duty'},
  us:{n:'House Lights Down',d:['While this unit has 3+ Spotlight, Keepsake allies gain Coin Power +1 against targets with Fracture (it counts toward that skill\'s +2 limit).','Once per turn, when an enemy\'s Fracture reaches 2+ Count, this unit gains Spotlight +1.','Once per battle for each ally, when that ally drops below 50% HP, they gain Shield 8 (1 turn).'],icon:'house_lights_down'},
- op:{n:'Pawned Laughter',d:['At the start of battle, every Keepsake ally gains Pledge 1 (2 turns).','At the start of every turn, the ally with the lowest HP heals 3 HP per Keepsake.','Once per turn, when another Keepsake ally spends 3+ Charge or Unique Charge in one skill, this unit gains Keepsake +1.'],icon:'pawned_laughter'}});
+ op:{n:'Pawned Laughter',d:['At the start of battle, every Keepsake ally gains Pledge 1 (2 turns). When Fracture on an enemy deals damage, that enemy loses 1 Resolve.','At the start of every turn, the ally with the lowest HP heals 3 HP per Keepsake.','Once per turn, when another Keepsake ally spends 3+ Charge or Unique Charge in one skill, this unit gains Keepsake +1.'],icon:'pawned_laughter'}});
 PASS.bd_base=PASS.bd;PASS.ps_base=PASS.ps;PASS.wm_base=PASS.wm;
 // one skill per tier for the base identities: the pick that fits each kit best
 const IDENT={
@@ -106,6 +106,8 @@ function idStartBattle(){const op=eqId('ps')==='ps_op';if(op){for(const a of ali
 function idFirstHit(s,t){if(s.side!=='ally'||t.side!=='enemy'||!t.st.Electroplate)return;const e=t.st.Electroplate;chargeGain(s,1);if(--e.c<=0)delete t.st.Electroplate;
  if(idUnit('bd_gk'))add(s,'Shield',4,1,s)}
 function idUse(u,t,x){if(!u||u.side!=='ally'||!t||t.side!=='enemy'||!isKeep(u))return;const w=idUnit('wm_us');if(w&&pot(w,'Spotlight')>=3&&pot(t,'Fracture')&&x.coinP<2){x.coinP+=1}}
+// Pawned Laughter 1: Fracture on an enemy dealt damage -> that enemy loses 1 Resolve (Broker alive)
+function idFracHit(t){if(t.side==='enemy'&&t.hp>0&&idUnit('ps_op'))loseRes(t,1)}
 // Usher passive 2: an enemy's Fracture reaches 2+ Count
 function idFracCount(t,c0){if(t.side!=='enemy'||c0>=2||!t.st.Fracture||t.st.Fracture.c<2)return;const w=idUnit('wm_us');if(w&&w.usT!==turn){w.usT=turn;uniqGain(w,'Spotlight',1)}}
 // Threadseer 3: Dread on an enemy dealt damage or sank it to -45

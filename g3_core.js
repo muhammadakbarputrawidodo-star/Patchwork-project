@@ -39,7 +39,7 @@ function coinHit(s,t,sk,x,power,bonus,cracked){const res={dmg:0,killed:0,sank:0}
  if(t.st.Shield){const a=Math.min(t.st.Shield.p,d);t.st.Shield.p-=a;d-=a;if(t.st.Shield.p<=0)delete t.st.Shield;if(a)pop(t,'-'+a+' Shield','#bfeaf6',1)}
  dmg(t,d,s,crit?'#ffe060':'#fff',crit);res.dmg=d;
  // status triggers on the target, after the coin's damage (Limbus order)
- if(t.st.Fracture&&t.hp>0){const f=t.st.Fracture;fixDmg(t,f.p,ST.Fracture.col);if(--f.c<=0)delete t.st.Fracture}
+ if(t.st.Fracture&&t.hp>0){const f=t.st.Fracture;fixDmg(t,f.p,ST.Fracture.col);idFracHit(t);if(--f.c<=0)delete t.st.Fracture}
  if(t.st.Dread&&t.hp>0){const q=t.st.Dread,r0=t.res;let hurt=0;if(t.res<=RMIN){fixDmg(t,q.p,'#c090ff');hurt=1}else if(!t.st.Inspired)loseRes(t,q.p);if(--q.c<=0)delete t.st.Dread;
   if(r0>RMIN&&t.res<=RMIN)res.sank=1;if(t.side==='enemy'&&(hurt||res.sank))idDreadHit(t)}
  if(t.hp<=0)res.killed=1;return res}
