@@ -196,7 +196,8 @@ const CSO=(function(){
   window.__CSSTATE=()=>({t:+S.t.toFixed(2),line:S.line?S.line[3]:null,done:S.done});
   window.__CSSEEK=v=>{S.t=v};
   function step(now){if(S.done)return;S.t+=Math.min(.1,(now-last)/1000);last=now;
-   for(const [at,k] of CUES)if(lastT<at&&S.t>=at&&S.t-at<.3)cue(G,k);lastT=S.t;   // cues jumped over by a tap stay silentconst L=lineAt(S.t);if(L!==S.line){S.line=L;S.typed=0;S.full=0}
+   for(const [at,k] of CUES)if(lastT<at&&S.t>=at&&S.t-at<.3)cue(G,k);lastT=S.t;   // cues jumped over by a tap stay silent
+   const L=lineAt(S.t);if(L!==S.line){S.line=L;S.typed=0;S.full=0}
    if(S.t>=END){finish();return}const pc=c;try{frame(S)}finally{c=pc}raf=requestAnimationFrame(step)}
   raf=requestAnimationFrame(step)}
  return {play,LINES,END};
