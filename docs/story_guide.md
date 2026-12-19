@@ -37,6 +37,7 @@ Open questions listed at the end of the world-building file are still undecided:
 | Halim (`hl`) | Dante | Only `Squeak` + translation in brackets; first-person narration in italics | Full spoken sentences |
 | Bobbin (`bob`) | — | `[honk]`, `[HONK.]`, `[headlights blink twice]` | Words |
 | The Voice (`voice`) | — | Calm, cryptic, a little fond; never answers directly | Exposition dumps |
+| Patchy (tutorial mascot) | 1930s rubber-hose cartoon clown (owner's design, `patchy.js`) | Bouncy cartoon host: "Hiya, pal!", "Easy peasy!", short playful lines, slapstick asides; The Voice's puppet in the tutorial | Lore exposition; mean jokes; appearing in story scenes unless the owner asks |
 Each trio member has a hidden wound that a chapter can open (Chapter 1 used the Mirror Twins):
 Baldric always arrives too late · the laughter Patcheson got at court was paid for · Whisperwyn lies to be kind.
 
