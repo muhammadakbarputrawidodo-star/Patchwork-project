@@ -1,4 +1,4 @@
-import os,shutil
+import os,shutil,json
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 L=open('icons.html').read().split('\n'); _si=next(i for i,l in enumerate(L) if l.startswith('const SETS')); icons='\n'.join(L[2:_si+1])+'\n'+'\n'.join(L[_si+2:_si+6])
 libs=''.join(open(f).read()+'\n' for f in ['helpers.js','chibi.js','nametag.js','battle.js','attack.js','border.js','hollow.js','coins.js','fx.js','npc.js','ossian_hollow.js','identity_sprites.js','identity_atk.js','identity_usher.js','status_icons.js'])
@@ -43,5 +43,16 @@ head='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="v
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head>
 <body><canvas id="game"></canvas><div id="safe"></div><button id="fsb" type="button" aria-label="Fullscreen"></button><div id="ov"></div><div id="hint">Rotate your phone to landscape for a bigger battle screen.</div>'''
 open('battle_test.html','w').write(head+'<script>'+libs+'</script><script>'+open('itemart.js').read()+'</script><script>'+open('art.js').read()+'</script><script>'+open('sfx.js').read()+'</script><script>'+open('trio_ex.js').read()+'</script><script>'+open('kit_vn.js').read()+'</script><script>'+open('kit_bg.js').read()+'</script><script>'+open('kit_van.js').read()+'</script><script>'+icons+'\n'+open('defico.js').read()+'</script><script>'+game+'</script><script>'+open('bossintro.js').read()+'\n'+open('cutscene_ossian.js').read()+'</script></body></html>')
-os.makedirs('dist',exist_ok=True);shutil.copy('battle_test.html','dist/index.html');[shutil.copyfile(m,'dist/'+m) for m in ('theme.mp3','battle.mp3','boss.mp3','manifest.webmanifest','icon-192.png','icon-512.png')]
-print('ok: battle_test.html + dist/index.html')
+# dist/index.html: artwork is NOT inlined. art.js (ARTSRC base64) is split into dist/art/<key>.jpg and a tiny
+# loader; the browser caches the JPEGs and the page stays small. battle_test.html (file://, tests) keeps it inline,
+# because file:// images would taint the canvas.
+import re,base64,hashlib
+os.makedirs('dist',exist_ok=True);shutil.rmtree('dist/art',ignore_errors=True);os.makedirs('dist/art')
+_art=dict(re.findall(r"(\w+):'data:image/jpeg;base64,([A-Za-z0-9+/=]+)'",open('art.js').read()));_ref={}
+for k,b in _art.items():
+  raw=base64.b64decode(b);h=hashlib.sha1(raw).hexdigest()[:8];open(f'dist/art/{k}.jpg','wb').write(raw);_ref[k]=f'art/{k}.jpg?v={h}'
+_loader='const ARTSRC='+json.dumps(_ref)+';const ARTIMG={};for(const k in ARTSRC){const im=new Image();im.decoding="async";im.src=ARTSRC[k];ARTIMG[k]=im}'
+_html=open('battle_test.html').read();_inl='<script>'+open('art.js').read()+'</script>';assert _html.count(_inl)==1
+if _ref:_html=_html.replace(_inl,'<script>'+_loader+'</script>').replace('</head>','<link rel="preload" as="image" href="'+_ref.get('title','')+'"></head>',1)
+open('dist/index.html','w').write(_html);[shutil.copyfile(m,'dist/'+m) for m in ('theme.mp3','battle.mp3','boss.mp3','manifest.webmanifest','icon-192.png','icon-512.png')]
+print('ok: battle_test.html + dist/index.html (%d KB) + dist/art/ (%d files)'%(os.path.getsize('dist/index.html')//1024,len(_art)))

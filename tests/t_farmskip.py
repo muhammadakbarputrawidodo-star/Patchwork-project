@@ -1,18 +1,10 @@
-import os,shutil
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(ROOT)
-CHROME=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
-import asyncio
-from playwright.async_api import async_playwright
-fails=[]
-def check(name,ok,info=''):
-  print(('PASS ' if ok else 'FAIL ')+name+(' '+str(info) if info else ''))
-  if not ok:fails.append(name)
+# Farm skip: locked before a win, autoplay win unlocks it, skip costs/rewards, refused when poor.
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from _pw import browser,open_page,Checker,run
+ck=Checker();check=ck.check
 async def main():
-  async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
-    pg=await b.new_page(viewport={'width':1280,'height':720});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+' @ '+(e.stack or '')[:300]))
-    await pg.goto('file://'+ROOT+'/battle_test.html');await pg.wait_for_timeout(2500)
+  async with browser() as b:
+    pg,errs=await open_page(b)
     await pg.evaluate("(()=>{const S=__PW.SAVE;S.cleared=9;S.inv.thimble=500;S.lv={bd:12,ps:12,wm:12};S.exp={bd:0,ps:0,wm:0};S.farmWon={}})()")
     sv=lambda: pg.evaluate("JSON.parse(JSON.stringify({inv:__PW.SAVE.inv,lv:__PW.SAVE.lv,exp:__PW.SAVE.exp,won:__PW.SAVE.farmWon}))")
     # locked before a win
@@ -51,6 +43,6 @@ async def main():
     await pg.evaluate("__PW.SAVE.inv.thimble=20");s0=await sv()
     r=await pg.evaluate("__PW.farmSkip('FARM',0,3)");s1=await sv()
     check('skip refused when poor',r=='poor' and s1['inv']==s0['inv'],r)
-    print('FAILS',fails)
-    print(errs[:5]);await b.close()
-asyncio.run(main())
+    print(errs[:5]);ck.errors(errs)
+  ck.finish()
+run(main())

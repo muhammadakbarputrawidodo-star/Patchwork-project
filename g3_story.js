@@ -177,6 +177,7 @@ function drawSettings(){cover(bgCanvas('04_bobbin_silent'));c.fillStyle='rgba(8,
  btn(X+544,Y+478,220,50,'UNLOCK ALL STAGES',()=>{SAVE.cleared=Math.max(SAVE.cleared,10);saveGame();say2('All stages unlocked')},{fs:18});
  btn(X+290,Y+536,240,44,'+10,000 THIMBLES',()=>{SAVE.inv.thimble=(SAVE.inv.thimble||0)+10000;saveGame();say2('+10,000 Silver Thimbles (test)')},{fs:16,col:'#8af0a0'});
  c.fillStyle='rgba(240,228,200,.55)';c.font=`15px ${FONT}`;c.textAlign='left';c.fillText('Test button: adds gacha currency.',X+544,Y+566);}
+ btn(X+Wd-590,Y+18,180,50,'HOW TO PLAY',()=>tutOpen(0),{fs:18,col:'#ffd27a'});
  if(fsAvail())btn(X+Wd-400,Y+18,196,50,fsEl()?'FULLSCREEN: ON':'FULLSCREEN: OFF',fsToggle,{fs:18,fill:fsEl()?'#a8401a':undefined,col:fsEl()?'#ffd27a':'#8a5a30'});
  btn(X+Wd-190,Y+18,160,50,SETRET==='scene'?'◀ STORY':SETRET==='battle'?'◀ BATTLE':'◀ BACK',()=>{CONFIRM=0;if(SETRET==='scene'){MODE='scene';SETRET='menu'}else if(SETRET==='battle')backToBattle();else goMenu()},{fs:20});
  if(NOTE&&TNOW-NOTE.t<1.6){c.fillStyle='#8af0a0';c.font=`bold 20px ${FONT}`;c.textAlign='right';c.fillText(NOTE.x,X+Wd-34,Y+62)}
@@ -283,6 +284,72 @@ function bossIntroGate(again){const k=BCUR&&BCUR.intro;if(INTROK||!k||FARMRUN||t
  phase='load';U=[];SLOTS=[];(window.__CUTLOG=window.__CUTLOG||[]).push('intro:'+k);playBossIntro(BOSS_INTRO[k],()=>{if(MODE!=='battle')return;INTROK=1;again()});return true}
 window.__PW.skipCut=()=>{if(window.__BISEEK)window.__BISEEK(99);if(window.__CSSEEK)window.__CSSEEK(999)};
 window.__PW.noCut=v=>{CUTSKIP=v?1:0};
+// ---------- HOW TO PLAY: 3-screen tutorial (canvas overlay) ----------
+// Opens once, the first time the player reaches the hub or stage select after Stage 1 (SAVE.tut).
+// Replay: Settings > HOW TO PLAY. Never opens by itself under automation (navigator.webdriver) or __PW.noCut.
+let TUT=null;
+const TUTP=[
+ {h:'Coins & Clash',q:['bd','Baldric','Whaaaat ho! Fear not the coin, friend. Heads or tails, JUSTICE lands upright!'],
+  b:['Every skill has a Base Power, a Coin Power and one or more coins.','Each coin that lands Heads adds its Coin Power. Tails adds nothing.','Drag your skill onto an enemy skill to Clash. The higher total wins, the loser loses a coin, and both flip again until one side runs out.','The winner strikes with the coins it has left. Enemy skills you leave alone hit you unopposed.','Resolve raises the chance of Heads. Tap a portrait to use Defense instead.']},
+ {h:'Statuses',q:['wm','Whisperwyn','Keep the Count up. Then let it tick.'],
+  b:['Potency (left number) is how hard a status bites.','Count (right number) is how many more times it bites. Each bite uses 1 Count; at 0 it is gone.','Hitting a target that already has the status usually adds to both numbers.','Match the status to the foe: Fracture loves slow brutes, Bleed loves busy attackers.']},
+ {h:'Identities, Extract & the Hub',q:['ps','Patcheson','Hm hm. At the palace the servants chose my costumes. Here I may choose my own.'],
+  b:['An Identity is a Patch wearing a borrowed style: new skills and a new passive. Equip one under Patches.','Extract weaves new Identities with Silver Thimbles. Duplicates become Character Shards.','Dispense trades Character Shards for Identities you are still missing.','Drive holds the story, side stages and the Farm (EXP and Thimbles). Theater keeps a record of every foe.']}];
+function tutOpen(p){TUT={p:Math.max(0,Math.min(2,p|0)),t:TNOW}}
+function tutClose(){TUT=null;SAVE.tut=1;saveGame()}
+function tutNext(){if(!TUT)return;if(TUT.p>=2)tutClose();else{TUT.p++;TUT.t=TNOW}}
+function tutAuto(){if(TUT||SAVE.tut||TRANS||SAVE.cleared<1)return;
+ if((typeof navigator!=='undefined'&&navigator.webdriver)||CUTSKIP)return;
+ if((isHub()&&MODE!=='settings')||MODE==='stages')tutOpen(0)}
+function tutBul(lines,x,y,w,fs){let yy=y;c.textAlign='left';
+ for(const t of lines){c.font=`${fs}px ${FONT}`;const L=wrap(t,w-26);c.fillStyle='#e8a030';c.beginPath();c.arc(x+7,yy-fs*.35,4.5,0,7);c.fill();
+  c.fillStyle='#f4ead6';L.forEach((l,i)=>c.fillText(l,x+24,yy+i*(fs+6)));yy+=L.length*(fs+6)+12}return yy}
+function tutCoinRow(x,y,faces,sz){faces.forEach((f,i)=>{const im=f==='H'?IMG.cH:f==='T'?IMG.cT:IMG.cB;if(im)c.drawImage(im,x+i*(sz+6),y,sz,sz)})}
+function tutArt0(X,Y){// a single clash, worked out
+ const side=(y,lab,col,nm,B,C,faces)=>{c.fillStyle='rgba(12,6,4,.7)';c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.roundRect(X,y,470,128,12);c.fill();c.stroke();
+  c.fillStyle=col;c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText(lab,X+16,y+26);c.fillStyle='#f4ead6';c.font=`bold 20px ${FONT}`;c.fillText(nm,X+16,y+52);
+  c.fillStyle='#c8b48c';c.font=`15px ${FONT}`;c.fillText('Base '+B+'  ·  Coin +'+C+'  ·  '+faces.length+' coins',X+16,y+76);
+  tutCoinRow(X+16,y+86,faces,34);const h=faces.filter(f=>f==='H').length,tot=B+C*h;
+  c.fillStyle='#c8b48c';c.font=`16px ${FONT}`;c.textAlign='right';c.fillText(B+(h?' + '+C+' × '+h:'')+' =',X+392,y+112);
+  c.fillStyle=col;c.font=`bold 46px ${FONT}`;c.fillText(tot,X+456,y+114);return tot};
+ const a=side(Y,'YOUR SKILL','#ffd27a','Shoulder Check',3,3,['H','H']);
+ c.fillStyle='#e04040';c.font=`bold 30px ${FONT}`;c.textAlign='center';c.fillText('VS',X+235,Y+164);
+ const b=side(Y+184,'ENEMY SKILL','#ff8a6a','Quay Rat · Pipe Swing',4,2,['H','T']);
+ c.fillStyle='#8af0a0';c.font=`bold 19px ${FONT}`;c.textAlign='left';c.fillText(a+' beats '+b+': the enemy loses a coin.',X,Y+352);
+ c.fillStyle='#c8b48c';c.font=`16px ${FONT}`;c.fillText('Flip again until one side has no coins left.',X,Y+378);
+ tutCoinRow(X+330,Y+330,['H','B'],32)}
+function tutArt1(X,Y){// the four main statuses with Potency / Count
+ const SR=[['Burn',6,2,'Burns at the end of every turn.'],['Bleed',4,3,'Bleeds each time the bearer attacks with a coin.'],['Fracture',8,2,'Cracks each time the bearer is hit by a coin.'],['Dread',5,2,'Drains Resolve when hit. At −45 Resolve it hurts instead.']];
+ SR.forEach(([k,p,n,d],i)=>{const y=Y+i*94;c.fillStyle='rgba(12,6,4,.7)';c.strokeStyle=(ST[k]&&ST[k].col)||'#c8963a';c.lineWidth=2;c.beginPath();c.roundRect(X,y,470,84,12);c.fill();c.stroke();
+  if(typeof drawStatusGrid==='function')drawStatusGrid(X+12,y+10,[[k,p,n]],{size:56,cols:1,gx:110});
+  c.fillStyle=(ST[k]&&ST[k].col)||'#f4ead6';c.font=`bold 22px ${FONT}`;c.textAlign='left';c.fillText(k,X+130,y+32);
+  c.fillStyle='#e8dcc6';c.font=`16px ${FONT}`;wrap(d,320).slice(0,2).forEach((l,j)=>c.fillText(l,X+130,y+56+j*20))})}
+function tutArt2(X,Y){// identity cards + hub tabs
+ ['bd','ps','wm'].forEach((k,i)=>{const im=idCardImg(k);c.save();c.translate(X+30+i*148,Y+(i===1?0:14));c.rotate((i-1)*.05);c.drawImage(im,0,0,124,195);c.restore()});
+ c.fillStyle='#c8b48c';c.font=`italic 16px Georgia,serif`;c.textAlign='center';c.fillText('One Patch, many costumes. The person underneath stays the same.',X+235,Y+234);
+ const T=[['window','Window'],['sinners','Patches'],['drive','Drive'],['theater','Theater'],['extract','Extract'],['dispense','Dispense']];
+ T.forEach(([k,l],i)=>{const x=X+(i%3)*160,y=Y+256+Math.floor(i/3)*70;c.fillStyle='#3a2418';c.strokeStyle='#6a4a2a';c.lineWidth=1.5;c.beginPath();c.roundRect(x,y,150,60,6);c.fill();c.stroke();
+  navIcon(k,x+34,y+30,'#ffe0a0');c.fillStyle='#f4ead6';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText(l,x+64,y+37)})}
+function drawTut(){if(!TUT)return;c.setTransform(R,0,0,R,0,0);const P=TUTP[TUT.p],k=Math.min(1,(TNOW-TUT.t)*5);
+ c.fillStyle='rgba(6,3,2,.84)';c.fillRect(0,0,1280,720);
+ BTNS.push({x:0,y:0,w:1280,h:720,fn:tutNext});// tap anywhere: next
+ c.save();c.globalAlpha=k;c.translate(0,(1-k)*16);
+ const X=90,Y=34,Wd=1100,Hd=652;c.fillStyle='rgba(28,18,14,.97)';c.strokeStyle='#c8963a';c.lineWidth=3;c.beginPath();c.roundRect(X,Y,Wd,Hd,18);c.fill();c.stroke();
+ c.fillStyle='#ffd27a';c.font=`bold 16px ${FONT}`;c.textAlign='left';c.fillText('HOW TO PLAY  ·  '+(TUT.p+1)+' / 3',X+34,Y+40);
+ c.fillStyle='#f4ead6';c.font=`bold 38px ${FONT}`;c.fillText(P.h,X+34,Y+84);c.fillStyle='#4a2e1c';c.fillRect(X+34,Y+100,Wd-68,2);
+ [tutArt0,tutArt1,tutArt2][TUT.p](X+34,Y+124);
+ tutBul(P.b,X+550,Y+144,Wd-584,19);
+ // speaker line
+ const [sk,sn,sq]=P.q,qy=Y+470;c.fillStyle='rgba(12,6,4,.75)';c.strokeStyle='#6a4a2a';c.lineWidth=1.5;c.beginPath();c.roundRect(X+550,qy,Wd-584,86,12);c.fill();c.stroke();
+ const im=vnPortrait(sk);c.save();c.beginPath();c.roundRect(X+558,qy+8,70,70,10);c.clip();c.fillStyle='#2a1a12';c.fillRect(X+558,qy+8,70,70);c.drawImage(im,X+558-62,qy+8-14,194,264);c.restore();
+ c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText(sn,X+642,qy+26);c.fillStyle='#f4ead6';c.font=`italic 17px Georgia,serif`;wrap(sq,Wd-584-110).slice(0,3).forEach((l,i)=>c.fillText(l,X+642,qy+48+i*21));
+ c.restore();
+ // controls (all ≥ 44 px tall)
+ for(let i=0;i<3;i++){c.fillStyle=i===TUT.p?'#ffd27a':'#5a4030';c.beginPath();c.arc(640+(i-1)*26,Y+Hd-36,i===TUT.p?7:5,0,7);c.fill()}
+ btn(X+Wd-150,Y+14,126,48,'SKIP ×',tutClose,{fs:18});
+ if(TUT.p>0)btn(X+34,Y+Hd-64,170,52,'◀ BACK',()=>{TUT.p--;TUT.t=TNOW},{fs:20});
+ btn(X+Wd-244,Y+Hd-64,210,52,TUT.p<2?'NEXT ▶':'GOT IT ▶',tutNext,{fs:22,fill:'#a8401a',col:'#ffd27a'})}
+window.__PW.tut=p=>{if(p==null||p<0)TUT=null;else tutOpen(p)};window.__PW.tutPage=()=>TUT?TUT.p:-1;
 let RES=null;
 function resultShow(){if(!RES){RES={t:TNOW,rw:null};const win=result==='VICTORY';
   if(win){RES.bexp=battleExp(BCUR.lv||1);for(const k of ['bd','ps','wm'])addExp(k,RES.bexp);saveGame()}
@@ -312,6 +379,7 @@ function drawScreens(){c=MC;c.setTransform(R,0,0,R,0,0);BTNS=[];TNOW=(performanc
  if(MODE==='boot'){c.fillStyle='#0c0606';c.fillRect(0,0,1280,720);c.fillStyle='#f4ead6';c.font=`28px ${FONT}`;c.textAlign='center';c.fillText('Loading…',640,360)}
  else if(MODE==='title')drawTitle();else if(isHub())drawHub(drawHubContent);else if(MODE==='stages')drawStages();else if(MODE==='settings')drawSettings();else if(MODE==='scene')drawScene();else if(MODE==='farm')drawFarm();else if(MODE==='weave')drawWeave();else if(MODE==='char')drawChar();else if(MODE==='idsel')drawIdSel();
  bgmTick(CHRET&&(MODE==='char'||MODE==='idsel')?'battle':MODE)
+ tutAuto();if(TUT)drawTut();
  drawToast();drawTrans()}
 cv.addEventListener('pointerup',e=>{if(TRANS)return;const p=pt(e);
  if(MODE==='battle'){if(result||phase==='loadout'){for(let i=BTNS.length-1;i>=0;i--){const b=BTNS[i];if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){sfxClick();b.fn();return}}}return}

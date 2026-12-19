@@ -90,10 +90,14 @@ const PASS={
  bd:{n:'The Hero Who Came',d:['Once per battle, when an ally drops below 25% HP, this unit intercepts the next enemy skill aimed at that ally, whatever the Speed, and Clashes with it. If this unit has Shield, all of its coins are Unbreakable for that Clash.','[Clash Win] When this unit wins that intercept Clash, inflict 3 Fracture and +1 Fracture Count on the opponent.','Once per turn, when this unit wins a Clash while it has Taunt, the ally with the lowest HP gains Shield 5 (1 turn).'],icon:'hero_who_came'},
  ps:{n:'Laughter Is Armor',d:['At the start of battle, all allies gain Resolve +10.','When every coin of this unit\'s skill lands Tails, this unit gains Resolve +8.','Once per turn, when this unit hits an enemy at −45 Resolve, all allies gain Resolve +5.'],icon:'laughter_is_armor'},
  wm:{n:'Threadseer',d:['On turn 1, this unit gains Speed +2.','While this unit is alive, allies see the exact Clash win chance on every gold arrow.','Once per turn, when Dread on an enemy deals damage or brings it to −45 Resolve, this unit gains Poise 2.'],icon:'threadseer'}};
+// English display names for elements (internal keys stay Indonesian: api, air, angin, ...)
+const ELN={api:'Fire',air:'Water',angin:'Wind',tanah:'Earth',petir:'Lightning',es:'Ice',cahaya:'Light',bayangan:'Shadow',netral:'Passive'};
+for(const k in ELN)if(ELEM[k])ELEM[k].name=ELN[k];
+const elName=k=>ELN[k]||(ELEM[k]&&ELEM[k].name)||k;
 const CH={
- bd:{n:'Baldric',hp:90,hpB:66,hpG:3.0,defM:2,spd:[2,5],t1:['shoulder_check','rampart_stance','volt_cleave'],t2:['crimson_crescent','shieldwall','thunder_rush'],t3:'unbreakable_gate',def:'bd_guard',sub:'Knight of the Gate · Tanah / Petir / Api'},
- ps:{n:'Patcheson',hp:72,hpB:54,hpG:2.4,defM:0,spd:[3,6],t1:['royal_snip','firecracker_card','pie_to_the_face'],t2:['royal_decree','grand_volley','punchline'],t3:'last_laugh',def:'ps_counter',sub:'The Jester King · Cahaya / Bayangan / Api'},
- wm:{n:'Whisperwyn',hp:60,hpB:46,hpG:2.1,defM:-2,spd:[4,8],t1:['whisper_dart','mending_thread','frost_wire'],t2:['severed_cue','puppeteers_cue','garrote'],t3:'curtain_call',def:'wm_evade',sub:'The Puppeteer · Es / Bayangan / Air'}};
+ bd:{n:'Baldric',hp:90,hpB:66,hpG:3.0,defM:2,spd:[2,5],t1:['shoulder_check','rampart_stance','volt_cleave'],t2:['crimson_crescent','shieldwall','thunder_rush'],t3:'unbreakable_gate',def:'bd_guard',sub:'Knight of the Gate · Earth / Lightning / Fire'},
+ ps:{n:'Patcheson',hp:72,hpB:54,hpG:2.4,defM:0,spd:[3,6],t1:['royal_snip','firecracker_card','pie_to_the_face'],t2:['royal_decree','grand_volley','punchline'],t3:'last_laugh',def:'ps_counter',sub:'The Jester King · Light / Shadow / Fire'},
+ wm:{n:'Whisperwyn',hp:60,hpB:46,hpG:2.1,defM:-2,spd:[4,8],t1:['whisper_dart','mending_thread','frost_wire'],t2:['severed_cue','puppeteers_cue','garrote'],t3:'curtain_call',def:'wm_evade',sub:'The Puppeteer · Ice / Shadow / Water'}};
 const LOAD={bd:{t1:'volt_cleave',t2:'thunder_rush'},ps:{t1:'pie_to_the_face',t2:'punchline'},wm:{t1:'frost_wire',t2:'garrote'}};
 const TYPEN={slash:'Slash',blunt:'Blunt',proj:'Projectile'};
 const DEFN={guard:'Guard',counter:'Counter',evade:'Evade'};

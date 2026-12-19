@@ -32,12 +32,16 @@ Show the owner the spec and preview images before anything is published.
 ## Build and test
 - Build: `python3 build_g3.py` → writes `battle_test.html` and `dist/index.html` (+ `dist/theme.mp3`).
   The build concatenates files in a fixed order (see `build_g3.py`). A new JS file must be added to its lists.
-- Tests (run from the repo root, need Playwright + Chromium):
+- Build: `dist/index.html` loads artwork from `dist/art/*.jpg` (split from `art.js` by the build); `battle_test.html` keeps it inline.
+- Tests (run from the repo root, need Playwright + Chromium). Every test exits non-zero on failure:
+  - `python3 tests/run_all.py` — builds, runs every test, prints a PASS/FAIL table (`-j 2` faster, `--boss-seeds N`, `--seed S`).
+  - Autoplay is seeded (`--seed S` or env `PW_SEED`); shared helper `tests/_pw.py`.
+  - `python3 tests/t_content.py` — data integrity (Identities, skills, passives, statuses, icons, no "Sinners" on the hub).
   - `python3 tests/t_err.py` — page loads with no JS errors (prints `[]` when clean).
   - `python3 tests/t_bal.py b1 b4 boss` — story battles with base Identities (prints VICTORY/DEFEAT).
   - `python3 tests/t_bal_us.py b1 b4 b5 boss` — same with all Keepsake Identities equipped.
   - `python3 tests/t_side.py`, `tests/t_gacha.py`, `tests/t_hub.py`, `tests/t_id2.py` — side stages, gacha, hub, Identity screens.
-  - Boss fights are close; one autoplay DEFEAT out of several runs is normal. Re-run before calling it a regression.
+  - Story fights re-run once with the next seed on DEFEAT. Boss runs seeds 1..N (`--seeds N`, default 5) and fails only below 3/5 wins.
 - Regenerate reference docs after any skill/status change: `python3 tools/gen_docs.py`.
 - Proxy/font 403 noise in test output is harmless.
 

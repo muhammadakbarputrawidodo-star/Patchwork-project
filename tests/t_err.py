@@ -1,12 +1,12 @@
-import os,shutil
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(ROOT)
-CHROME=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
-import asyncio
-from playwright.async_api import async_playwright
+# Page loads with no JS errors (prints [] when clean) and reaches the title screen.
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from _pw import browser,open_page,Checker,run
 async def main():
-  async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
-    pg=await b.new_page(viewport={'width':1280,'height':720});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+' @ '+(e.stack or '')[:300]))
-    await pg.goto('file://'+ROOT+'/battle_test.html');await pg.wait_for_timeout(2500);print(errs[:3]);await b.close()
-asyncio.run(main())
+  ck=Checker()
+  async with browser() as b:
+    pg,errs=await open_page(b);await pg.wait_for_timeout(1900)
+    print(errs[:3])
+    ck.check('title screen reached',await pg.evaluate("window.__PW&&__PW.mode")=='title')
+    ck.errors(errs)
+  ck.finish()
+run(main())

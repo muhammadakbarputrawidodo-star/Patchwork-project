@@ -1,10 +1,7 @@
-import os,shutil
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(ROOT)
-CHROME=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
-import asyncio
-from playwright.async_api import async_playwright
-async def run(pg,st,maxn=400):
+# Every story stage's VN scenes play through to a battle or the hub (never stuck). No JS errors.
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from _pw import browser,open_page,Checker,run
+async def go(pg,st,maxn=400):
   await pg.evaluate(f"__PW.startStage({st})");await pg.wait_for_timeout(200);n=0
   for k in range(maxn):
     m=await pg.evaluate("__PW.mode")
@@ -13,13 +10,13 @@ async def run(pg,st,maxn=400):
     if k==25:await pg.screenshot(path=f'w_s{st}.png')
   return 'stuck',n
 async def main():
-  async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
-    pg=await b.new_page(viewport={'width':1280,'height':720})
-    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+' @ '+(e.stack or '')[:200]))
-    await pg.goto('file://'+ROOT+'/battle_test.html');await pg.wait_for_timeout(2500)
+  ck=Checker()
+  async with browser() as b:
+    pg,errs=await open_page(b)
     for st in range(11):
-      r=await run(pg,st);print(st,r)
+      r=await go(pg,st);print(st,r)
+      ck.check(f'stage {st} scenes finish',r[0]!='stuck',r)
       await pg.evaluate("__PW.go('stages')");await pg.wait_for_timeout(300)
-    print(errs[:5]);await b.close()
-asyncio.run(main())
+    print(errs[:5]);ck.errors(errs)
+  ck.finish()
+run(main())

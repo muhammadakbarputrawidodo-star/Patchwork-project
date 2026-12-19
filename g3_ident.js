@@ -70,17 +70,17 @@ Object.assign(PASS,{
 PASS.bd_base=PASS.bd;PASS.ps_base=PASS.ps;PASS.wm_base=PASS.wm;
 // one skill per tier for the base identities: the pick that fits each kit best
 const IDENT={
- bd_base:{ch:'bd',star:1,n:'Baldric',title:'Knight of the Gate',t1:'shoulder_check',t2:'shieldwall',t3:'unbreakable_gate',def:'bd_guard',pas:'bd_base',hpB:66,hpG:3.0,defM:2,spd:[2,5],el:'Tanah / Petir / Api',
+ bd_base:{ch:'bd',star:1,n:'Baldric',title:'Knight of the Gate',t1:'shoulder_check',t2:'shieldwall',t3:'unbreakable_gate',def:'bd_guard',pas:'bd_base',hpB:66,hpG:3.0,defM:2,spd:[2,5],el:'Earth / Lightning / Fire',
   why:'Shoulder Check stacks Fracture for Unbreakable Gate to consume. Shieldwall hands out the Shield that makes The Hero Who Came Unbreakable.'},
- bd_gk:{ch:'bd',star:2,n:'Keepsake Doorman Baldric',title:'Keepsake Doorman',t1:'gk_live_wire',t2:'gk_knuckle_dynamo',t3:'gk_overcharged_gate',def:'gk_brass_bulwark',pas:'gk',hpB:70,hpG:3.1,defM:2,spd:[2,4],el:'Petir / Tanah',art:'bd_gk',
+ bd_gk:{ch:'bd',star:2,n:'Keepsake Doorman Baldric',title:'Keepsake Doorman',t1:'gk_live_wire',t2:'gk_knuckle_dynamo',t3:'gk_overcharged_gate',def:'gk_brass_bulwark',pas:'gk',hpB:70,hpG:3.1,defM:2,spd:[2,4],el:'Lightning / Earth',art:'bd_gk',
   why:'Costume and fighting style of Hook-Hand Garrick. Builds Charge and Electroplate to keep Fracture Count stacked for Overcharged Gate.'},
- ps_base:{ch:'ps',star:1,n:'Patcheson',title:'The Jester King',t1:'pie_to_the_face',t2:'punchline',t3:'last_laugh',def:'ps_counter',pas:'ps_base',hpB:54,hpG:2.4,defM:0,spd:[3,6],el:'Cahaya / Bayangan / Api',
+ ps_base:{ch:'ps',star:1,n:'Patcheson',title:'The Jester King',t1:'pie_to_the_face',t2:'punchline',t3:'last_laugh',def:'ps_counter',pas:'ps_base',hpB:54,hpG:2.4,defM:0,spd:[3,6],el:'Light / Shadow / Fire',
   why:'Pie to the Face and Punchline sink Resolve with Dread. A Shaken target is Strung by Punchline and panicked by Last Laugh.'},
- ps_op:{ch:'ps',star:3,n:'Keepsake Broker Patcheson',title:'Keepsake Broker',t1:'op_appraisal',t2:'op_bought_and_sold',t3:'op_encore_of_strangers',def:'op_reserve_price',pas:'op',hpB:52,hpG:2.3,defM:-1,spd:[3,6],el:'Air / Bayangan',art:'ps_op',
+ ps_op:{ch:'ps',star:3,n:'Keepsake Broker Patcheson',title:'Keepsake Broker',t1:'op_appraisal',t2:'op_bought_and_sold',t3:'op_encore_of_strangers',def:'op_reserve_price',pas:'op',hpB:52,hpG:2.3,defM:-1,spd:[3,6],el:'Water / Shadow',art:'ps_op',
   why:'Costume and fighting style of Ossian Pawl. Steals buffs as Keepsake, then cashes them in as healing.'},
  wm_us:{ch:'wm',star:2,n:'Keepsake Usher Whisperwyn',title:'Keepsake Usher',t1:'us_ticket_stub',t2:'us_house_lights',t3:'us_best_seat',def:'us_remain_seated',pas:'us',hpB:48,hpG:2.2,defM:-1,spd:[4,7],art:'wm_us',
   why:'Costume and fighting style of The Usher. Puts foes in the Spotlight for the whole team, then sits one down.'},
- wm_base:{ch:'wm',star:1,n:'Whisperwyn',title:'The Puppeteer',t1:'whisper_dart',t2:'severed_cue',t3:'curtain_call',def:'wm_evade',pas:'wm_base',hpB:46,hpG:2.1,defM:-2,spd:[4,8],el:'Es / Bayangan / Air',
+ wm_base:{ch:'wm',star:1,n:'Whisperwyn',title:'The Puppeteer',t1:'whisper_dart',t2:'severed_cue',t3:'curtain_call',def:'wm_evade',pas:'wm_base',hpB:46,hpG:2.1,defM:-2,spd:[4,8],el:'Ice / Shadow / Water',
   why:'Whisper Dart piles on Dread for Threadseer, and Severed Cue cashes Strung in as more Dread Count and a cancelled action.'}};
 for(const id in IDENT){const I=IDENT[id];I.el=[...new Set([I.t1,I.t2,I.t3,I.def].map(k=>ELEM[SK[k].el].name))].join(' / ')}
 const IDLIST=Object.keys(IDENT);
