@@ -162,19 +162,42 @@ function drawSettings(){cover(bgCanvas('04_bobbin_silent'));c.fillStyle='rgba(8,
  row(Y+80,'Text speed',['Slow','Normal','Fast','Instant'],SAVE.txt,i=>SAVE.txt=i);
  row(Y+136,'Battle speed',['1×','2×'],SAVE.bs,i=>{SAVE.bs=i;applySpeed()});
  row(Y+192,'Auto-advance dialogue',['Off','On'],SAVE.auto,i=>SAVE.auto=i);
- row(Y+248,'Music',['Off','Low','Mid','High'],SAVE.mus==null?2:SAVE.mus,i=>{SAVE.mus=i;bgmTick(SETRET==='scene'?'scene':'menu',1)});
+ row(Y+248,'Music',['Off','Low','Mid','High'],SAVE.mus==null?2:SAVE.mus,i=>{SAVE.mus=i;bgmTick('settings',1)});
  row(Y+304,'Sound effects',['Off','On'],SAVE.snd===0?0:1,i=>{SAVE.snd=i;if(i){sfxInit();setTimeout(()=>sfxCoin(1),60)}});
  row(Y+360,'Text sound',['Off','On'],SAVE.tsnd===0?0:1,i=>{SAVE.tsnd=i;if(i)sfxType()});
  c.fillStyle='#4a2e1c';c.fillRect(X+34,Y+422,Wd-68,2);
+ if(SETRET==='battle'){// opened from the battle HUD gear: no progress/test buttons here, only SURRENDER
+  c.fillStyle='#c8b48c';c.font=`22px ${FONT}`;c.textAlign='left';c.fillText('This battle',X+34,Y+460);c.fillStyle='#e8dcc6';c.font=`18px ${FONT}`;c.fillText(BCUR.n,X+290,Y+460,Wd-324);
+  const can=phase==='plan'&&!result;
+  btn(X+290,Y+490,240,60,'SURRENDER',()=>{if(can)SURQ=1;else say2('Wait until the turn ends')},{fs:24,fill:can?'#8a1a14':'#3a1a14',col:can?'#ffb0a0':'#8a6a60'});
+  c.fillStyle='rgba(240,228,200,.6)';c.font=`15px ${FONT}`;c.textAlign='left';wrap('Ends the battle as a DEFEAT. No rewards.',220).forEach((l,i)=>c.fillText(l,X+546,Y+514+i*20))}
+ else{
  c.fillStyle='#c8b48c';c.font=`22px ${FONT}`;c.textAlign='left';c.fillText('Story progress',X+34,Y+460);c.fillStyle='#e8dcc6';c.font=`18px ${FONT}`;c.fillText(SAVE.cleared+' / 11 stages cleared',X+290,Y+460);
  btn(X+290,Y+478,240,50,CONFIRM?'TAP AGAIN TO RESET':'RESET ALL PROGRESS',()=>{if(CONFIRM){SAVE.cleared=0;SAVE.pipStay=0;SAVE.lv={bd:1,ps:1,wm:1};SAVE.exp={bd:0,ps:0,wm:0};SAVE.inv={t1:0,t2:0,t3:0,t4:0};SAVE.got={};saveGame();CONFIRM=0;say2('Progress reset')}else CONFIRM=1},{fs:17,col:'#e04040'});
  btn(X+544,Y+478,220,50,'UNLOCK ALL STAGES',()=>{SAVE.cleared=Math.max(SAVE.cleared,10);saveGame();say2('All stages unlocked')},{fs:18});
  btn(X+290,Y+536,240,44,'+10,000 THIMBLES',()=>{SAVE.inv.thimble=(SAVE.inv.thimble||0)+10000;saveGame();say2('+10,000 Silver Thimbles (test)')},{fs:16,col:'#8af0a0'});
- c.fillStyle='rgba(240,228,200,.55)';c.font=`15px ${FONT}`;c.textAlign='left';c.fillText('Test button: adds gacha currency.',X+544,Y+566);
+ c.fillStyle='rgba(240,228,200,.55)';c.font=`15px ${FONT}`;c.textAlign='left';c.fillText('Test button: adds gacha currency.',X+544,Y+566);}
  if(fsAvail())btn(X+Wd-400,Y+18,196,50,fsEl()?'FULLSCREEN: ON':'FULLSCREEN: OFF',fsToggle,{fs:18,fill:fsEl()?'#a8401a':undefined,col:fsEl()?'#ffd27a':'#8a5a30'});
- btn(X+Wd-190,Y+18,160,50,SETRET==='scene'?'◀ STORY':'◀ BACK',()=>{CONFIRM=0;if(SETRET==='scene'){MODE='scene';SETRET='menu'}else goMenu()},{fs:20});
- if(NOTE&&TNOW-NOTE.t<1.6){c.fillStyle='#8af0a0';c.font=`bold 20px ${FONT}`;c.textAlign='right';c.fillText(NOTE.x,X+Wd-34,Y+62)}}
+ btn(X+Wd-190,Y+18,160,50,SETRET==='scene'?'◀ STORY':SETRET==='battle'?'◀ BATTLE':'◀ BACK',()=>{CONFIRM=0;if(SETRET==='scene'){MODE='scene';SETRET='menu'}else if(SETRET==='battle')backToBattle();else goMenu()},{fs:20});
+ if(NOTE&&TNOW-NOTE.t<1.6){c.fillStyle='#8af0a0';c.font=`bold 20px ${FONT}`;c.textAlign='right';c.fillText(NOTE.x,X+Wd-34,Y+62)}
+ if(SURQ)surrenderAsk()}
+// ---------- settings during battle (gear in the battle HUD) + SURRENDER ----------
+// MODE becomes 'settings' with SETRET='battle'; the battle state is untouched (and auto battle waits) until ◀ BATTLE.
+let SURQ=0;const BGEAR={x:938,y:10,w:54,h:44};
+function battleGear(){const b=BGEAR,on=phase==='plan';c.save();c.globalAlpha=on?1:.45;c.fillStyle='rgba(20,10,8,.88)';c.strokeStyle='#c8963a';c.lineWidth=2.5;c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,10);c.fill();c.stroke();
+ c.translate(b.x+b.w/2,b.y+b.h/2);c.fillStyle='#f4ead6';c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?10:14;c.lineTo(Math.cos(a-.2)*r,Math.sin(a-.2)*r);c.lineTo(Math.cos(a+.2)*r,Math.sin(a+.2)*r)}c.closePath();c.fill();
+ c.fillStyle='#2a160e';c.beginPath();c.arc(0,0,5,0,7);c.fill();c.restore()}
+function gearHit(p){const b=BGEAR;return p.x>b.x-4&&p.x<b.x+b.w+4&&p.y>b.y-4&&p.y<b.y+b.h+6}
+function openBattleSettings(){if(MODE!=='battle'||result||phase!=='plan')return 0;info&&closeInfo();drag=null;hover=null;SETRET='battle';SURQ=0;goSettings();return 1}
+function backToBattle(){SURQ=0;CONFIRM=0;SETRET='menu';MODE='battle';if(AUTOB&&phase==='plan'&&!result)scheduleAuto()}
+function surrender(){SURQ=0;CONFIRM=0;SETRET='menu';MODE='battle';info&&closeInfo();result='DEFEAT';phase='end';endWhy='The team gave up the battle.'}
+function surrenderAsk(){c.fillStyle='rgba(0,0,0,.66)';c.fillRect(0,0,1280,720);BTNS.push({x:0,y:0,w:1280,h:720,fn:()=>{}});
+ const X=390,Y=230,Wd=500,Hd=250;c.fillStyle='rgba(28,14,12,.98)';c.strokeStyle='#e04a3a';c.lineWidth=3;c.beginPath();c.roundRect(X,Y,Wd,Hd,16);c.fill();c.stroke();
+ c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='center';c.fillText('Give up this battle?',640,Y+66);
+ c.fillStyle='#c8b48c';c.font=`18px ${FONT}`;c.fillText('It counts as a defeat. No rewards.',640,Y+102);
+ btn(X+40,Y+150,190,64,'YES',surrender,{fs:26,fill:'#8a1a14',col:'#ffb0a0'});btn(X+Wd-230,Y+150,190,64,'NO',()=>{SURQ=0},{fs:26})}
 let NOTE=null;function say2(x){NOTE={x,t:TNOW}}
+window.__PW.battleSettings=openBattleSettings;window.__PW.surrenderNow=surrender;window.__PW.surrenderAsk=()=>{SURQ=1};
 // ---------- cutscene player ----------
 let SC=null;
 function startStage(i){SC={i,stack:[{l:STORY_NODES[i],p:0}],bg:firstBG(i),node:null,shown:0,t0:TNOW,L:null,Rr:null,last:null,title:TNOW,done:{},hist:[]};
@@ -254,6 +277,12 @@ function drawEnding(){const t=TNOW-SC.t0;c.fillStyle=`rgba(250,246,236,${Math.mi
 function startBattle(id){BCUR=BTL[id];BCUR.id=id;BCUR.waves=null;FARMRUN=null;const st=STAGES[SC.i];BCUR.wave=st.tag==='btl2'?(id==='b6'?'1/2':'2/2'):'1/1';
  for(const k of new Set(BCUR.foes))buildEnemy(k);battleBG(BCUR.bg);applySpeed();MODE='battle';result=null;U=[];phase='loadout';
  Object.assign(CAM,{x:682,y:300,z:1,tx:682,ty:300,tz:1,lock:0,mode:'all'});openLoadout()}
+// final-boss intro (bossintro.js): plays after BEGIN BATTLE, before turn 1, when the stage has BCUR.intro (key into BOSS_INTRO). Retry plays it again.
+let INTROK=0;
+function bossIntroGate(again){const k=BCUR&&BCUR.intro;if(INTROK||!k||FARMRUN||typeof playBossIntro!=='function'||typeof BOSS_INTRO==='undefined'||!BOSS_INTRO[k]||cutSkip()){INTROK=0;return false}
+ phase='load';U=[];SLOTS=[];(window.__CUTLOG=window.__CUTLOG||[]).push('intro:'+k);playBossIntro(BOSS_INTRO[k],()=>{if(MODE!=='battle')return;INTROK=1;again()});return true}
+window.__PW.skipCut=()=>{if(window.__BISEEK)window.__BISEEK(99);if(window.__CSSEEK)window.__CSSEEK(999)};
+window.__PW.noCut=v=>{CUTSKIP=v?1:0};
 let RES=null;
 function resultShow(){if(!RES){RES={t:TNOW,rw:null};const win=result==='VICTORY';
   if(win){RES.bexp=battleExp(BCUR.lv||1);for(const k of ['bd','ps','wm'])addExp(k,RES.bexp);saveGame()}

@@ -66,6 +66,8 @@ if len(parts) < 5:
 
 
 cut = open('bossintro.js').read()
+if "open('bossintro.js')" in wline:  # already part of the real build
+    cut = ''
 boot = r'''
 (function(){
  const box=document.createElement('div');box.id='biEnd';

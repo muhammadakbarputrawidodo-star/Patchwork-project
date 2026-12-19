@@ -44,10 +44,9 @@ const BI=(function(){
  let R=1,CV=null,MC=null;
  const land=(cfg,i)=>T.p0+i*T.gap+T.fly;          // time piece i hits
  const embLand=cfg=>land(cfg,cfg.pieces.length-1)+T.emb;
- // ---- sfx: a short low thud, only if the game's audio is already running ----
- function thud(big){try{if(typeof sfxOn!=='function'||!sfxOn()||typeof SFX==='undefined'||!SFX.ctx)return;const x=SFX.ctx;if(x.state!=='running')return;const t=x.currentTime;
-  const o=x.createOscillator(),g=x.createGain();o.type='sine';o.frequency.setValueAtTime(big?140:110,t);o.frequency.exponentialRampToValueAtTime(38,t+.18);
-  g.gain.setValueAtTime(big?.5:.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(x.destination);o.start(t);o.stop(t+.24)}catch(e){}}
+ // ---- sfx (sfx.js, synthesised): rising dark drone, heavy slams, a low bell under the title. BGM ducks while it plays ----
+ const AU=()=>typeof sfxGroup==='function';
+ function hit(S,big){try{if(AU()&&S.G)sfxSlam(S.G,big)}catch(e){}}
  // ---- one strip, centred at the origin along +x ----
  function strip(P,L,H,i){const h=H/2;c.save();
   c.fillStyle='rgba(0,0,0,.5)';c.fillRect(-L/2+10,-h+14,L,H);                       // drop shadow (stacking depth)
@@ -119,9 +118,9 @@ const BI=(function(){
   CV.style.cssText='position:fixed;z-index:7;touch-action:none;display:block;background:#050304';
   const fit=()=>{const r=(g||document.body).getBoundingClientRect();Object.assign(CV.style,{left:(g?r.left:0)+'px',top:(g?r.top:0)+'px',width:(g?r.width:innerWidth)+'px',height:(g?r.height:innerHeight)+'px'})};
   fit();document.body.appendChild(CV);MC=CV.getContext('2d');addEventListener('resize',fit);
-  const S={t:0,skip:0,done:0,hits:0};let last=performance.now(),raf=0;
+  const S={t:0,skip:0,done:0,hits:0,G:AU()?sfxGroup(.9):null,dr:null,tl:0};window.CUT_DUCK=.3;let last=performance.now(),raf=0;
   function finish(){if(S.done)return;S.done=1;cancelAnimationFrame(raf);removeEventListener('resize',fit);window.removeEventListener('keydown',onKey,true);
-   window.__BISTATE=null;window.__BISEEK=null;CV.remove();CV=null;MC=null;if(onDone)onDone()}
+   window.__BISTATE=null;window.__BISEEK=null;if(S.dr)S.dr.end(.2);if(S.G)S.G.fade(S.skip?.25:1.2);window.CUT_DUCK=null;CV.remove();CV=null;MC=null;if(onDone)onDone()}
   function skip(){if(S.t>=T.skipAfter&&!S.skip)S.skip=.001}
   function onKey(e){if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();skip()}}
   CV.addEventListener('pointerup',e=>{e.stopPropagation();e.preventDefault();skip()});
@@ -129,7 +128,9 @@ const BI=(function(){
   window.__BISTATE=()=>({t:+S.t.toFixed(2),done:S.done,skip:S.skip>0});window.__BISEEK=(v,hold)=>{S.t=v;S.hits=99;S.hold=!!hold};   // test hook: hold=1 freezes the clock
   function step(now){if(S.done)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!S.hold)S.t+=dt;if(S.skip)S.skip+=dt;
    // impact sounds as pieces land
-   const n=cfg.pieces.length;while(S.hits<=n){const at=S.hits<n?land(cfg,S.hits):embLand(cfg);if(S.t<at)break;thud(S.hits===n);S.hits++}
+   const n=cfg.pieces.length;while(S.hits<=n){const at=S.hits<n?land(cfg,S.hits):embLand(cfg);if(S.t<at)break;hit(S,S.hits===n);if(S.hits===n&&S.dr){S.dr.end(.08);S.dr=null}S.hits++}
+   if(!S.drs&&S.G&&S.G.x&&S.t>=T.p0&&S.t<T.p0+.3){S.drs=1;try{S.dr=sfxDrone(S.G,embLand(cfg)-T.p0)}catch(e){}}
+   if(!S.tl&&S.G&&S.t>=T.title&&S.t<T.title+.4){S.tl=1;try{sfxToll(S.G)}catch(e){}}
    if(S.t>=T.END||S.skip>=.2){finish();return}const pc=c;try{frame(cfg,S)}finally{c=pc}raf=requestAnimationFrame(step)}
   raf=requestAnimationFrame(step)}
  return {play,T};

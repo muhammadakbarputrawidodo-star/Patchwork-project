@@ -65,6 +65,8 @@ if len(parts) < 5:
     raise SystemExit('build_cutscene_preview: could not read the script order from build_g3.py')
 
 cut = open('cutscene_ossian.js').read()
+if "open('cutscene_ossian.js')" in wline:  # already part of the real build
+    cut = ''
 boot = r'''
 (function(){
  const box=document.createElement('div');box.id='csEnd';

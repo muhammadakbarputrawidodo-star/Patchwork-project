@@ -103,9 +103,9 @@ const EDEF={
   idle:()=>IMGFN(mirrorOf(battlePS,1000,500))(),atk:()=>IMGFN(mirrorOf(P=>ATK.ps_blunt(P),1000,500))(),ph:-344,lore:'Patcheson, flipped and smiling forever. From turn 2 it copies the real Patcheson.'},
  m_wm:{n:'Mirror Whisperwyn',lv:11,hp:96,slots:1,spd:[4,8],heads:55,el:'es',threat:'Chorus',kind:'Lining Dweller',orig:'wm',wk:WK(['blunt'],[],[],[]),pat:['e_silver_wire'],sc:.36,hy:184,mirror:1,
   idle:()=>IMGFN(mirrorOf(battleWM,1000,500))(),atk:()=>IMGFN(mirrorOf(P=>ATK.wm_slash(P),1000,500))(),ph:-296,lore:'Whisperwyn, flipped, with a warm voice. From turn 2 it copies the real Whisperwyn.'},
- ossian:{n:'Ossian Pawl',lv:11,hp:1100,slots:4,spd:[1,4],heads:55,el:'air',threat:'Chorus',kind:'Hooligan · Silk bearer · BOSS',wk:WK(['slash'],['petir'],['blunt'],['air']),pat:['e_appraisal','e_haggle','e_bought'],pat2:['e_silk_rend','e_final_offer','e_bought'],extra:['e_encore'],sc:.46,hy:286,boss:1,
+ ossian:{n:'Ossian Pawl',lv:11,hp:1100,slots:4,spd:[1,4],heads:55,el:'air',threat:'Chorus',kind:'Hooligan · Silk bearer · BOSS',wk:WK(['slash'],['petir'],['blunt'],['air']),pat:['e_appraisal','e_haggle','e_bought'],pat2:['e_silk_rend','e_final_offer','e_bought'],extra:['e_encore'],sc:.46,hy:286,boss:1,phases:[.25,.75],
   idle:F_(()=>npcOssian({grin:1})),idle2:F_(()=>npcOssianHollow()),atk2:F_(()=>npcOssianHollow({pose:'rend'})),enc:F_(()=>npcOssianHollow({pose:'encore'})),hy2:450,sc2:.6,n2:'Ossian · The Unclaimed Lot',ph2y:-500,atk:F_(()=>{c.save();c.rotate(.05);npcOssian({shout:1,brow:-3});c.restore();c.save();c.translate(300,-310);drawHitFx('air','proj',.22,1.2,17);c.restore();glowAt2(118,-310,60,'200,220,255',.6)}),ph:-390,
-  lore:'The Keepsake Broker, with a strand of Silk stabbed into his chest. Phase 1: 3 Memory Jars heal him every turn; beat Appraisal in a Clash to shatter them. Below 50% HP the Silk flares: the Jars break, Speed +2, 3 skill slots, and every 3rd turn a telegraphed Encore of Strangers that you can cancel by winning 2 Clashes on the warning turn.'}};
+  lore:'The Keepsake Broker, with a strand of Silk stabbed into his chest. He fights alone, in two phases. Phase 1 (25% of his HP): 3 Memory Jars heal him every turn; beat Appraisal in a Clash to shatter them. When Phase 1 falls the Silk swallows him: The Unclaimed Lot rises with the other 75% of his HP, Resolve 0 and no debuffs. The Jars break, Speed +2, 5 skill slots, and every 3rd turn a telegraphed Encore of Strangers that you can cancel by winning 2 Clashes on the warning turn.'}};
 const BTL={
  s3_1:{lv:2,n:'Back-Alley Ambush',bg:'08_pawn_street',foes:['rowdy','brat2','rowdy','brat2','rowdy'],eslots:1},
  s5_1:{lv:4,n:'Lantern Wake',bg:'09_canal',foes:['drowned','shade','drowned','shade','drowned'],eslots:1},
@@ -119,12 +119,12 @@ const BTL={
  b5:{lv:9,n:'Best Seats in the House',bg:'12_lining_street',foes:['usher','shade','shade']},
  b6:{lv:10,n:'The Echo Crowd',bg:'12_lining_street',foes:['echo','echo','echo']},
  b7:{lv:11,n:'Mirror Twins',bg:'12_lining_street',foes:['m_bd','m_ps','m_wm'],limit:8},
- boss:{lv:11,n:'The Keepsake Broker',bg:'13_vault_theatre',foes:['ossian','rowdy','rowdy']}};
+ boss:{lv:11,n:'The Keepsake Broker',bg:'13_vault_theatre',foes:['ossian'],intro:'ossian'}};
 // Enemy growth: same rule as contractors. HP = hpB + hpG × Level, Defense Lv = Level + defM, Offense Lv = Level + skill modifier.
 const ELVMAX=11;// Chapter 1 level cap for enemies
 const EGROW={rowdy:[4,-4],brat:[3,-3],drowned:[4,-3],shade:[4,-4],echo:[5,-3],m_bd:[9,1],m_ps:[8,-1],m_wm:[7,-3],garrick:[20,1],tide:[18,1],usher:[22,1],ossian:[70,0]};
 // Canto I ratios, scaled to this game's damage (3 contractors with up to 2 slots hit harder than Limbus Sinners per unit)
-const HPK={ossian:2.2};
+const HPK={ossian:1.9};// Ossian fights solo in 2 phases (25% / 75% of this total, see EDEF.ossian.phases)
 for(const k in EGROW){const d=EDEF[k],q=HPK[k]||2.5;d.hp=Math.round(d.hp*q/5)*5;const m=EGROW[k][1],g=Math.round(EGROW[k][0]*q);d.hpG=g;d.hpB=d.hp-g*d.lv;d.defM=m}
 EDEF.brat2=Object.assign({},EDEF.brat,{n:'Slingshot Brat',lore:'Another Low Quay kid with a slingshot, paid in toll money. Low HP, high Speed: shoots the fastest target first.'});
 function eHpAt(k,lv){const d=EDEF[k];return Math.max(10,Math.round(d.hpB+d.hpG*lv))}
@@ -166,9 +166,19 @@ function enemySpecials(){for(const e of alive('enemy')){const d=EDEF[e.kind];
   if(e.kind==='tide'){e.regrow=(e.regrow||[]).filter(t=>{if(turn>=t){e.st.Tendril={p:Math.min(2,pot(e,'Tendril')+1),c:1};pop(e,'Tendril regrows','#4a8ab8',1);return false}return true})}
   if(e.kind==='ossian'){
    if(!e.ph2&&pot(e,'Jar')>0&&turn>1){const h=10*pot(e,'Jar');e.hp=Math.min(e.mhp,e.hp+h);pop(e,'+'+h+' Jars','#cfe0ff',1)}
-   if(!e.ph2&&e.hp<e.mhp*.5){e.ph2=1;e.p2t=turn;e.pi=0;delete e.st.Jar;e.sr=[e.sr[0]+2,e.sr[1]+2];e.heads=60;e.threat='Aria';e.nsl=5;e.img='E_ossian_2';SAVE.seen=SAVE.seen||{};SAVE.seen.ossian2=1;e.hy=d.hy2||e.hy;e.scx=d.sc2;if(d.n2)e.n=d.n2;e.hollow=1;pop(e,'The Silk flares!','#cfe0ff');say('The Silk swallows him whole. Ossian becomes an Unconscious Hollow: The Unclaimed Lot. The Jars break, he gets faster and acts 5 times a turn.')}
-   else if(e.ph2){e.encNow=0;if(e.st.Encore){if(e.encLost>=2){delete e.st.Encore;pop(e,'Encore cancelled!','#8af0a0');say('Encore cancelled!')}else{delete e.st.Encore;e.encNow=1}}
+   if(e.ph2){e.encNow=0;if(e.st.Encore){if(e.encLost>=2){delete e.st.Encore;pop(e,'Encore cancelled!','#8af0a0');say('Encore cancelled!')}else{delete e.st.Encore;e.encNow=1}}
     else if((turn-e.p2t)%3===2){e.st.Encore={p:1,c:1};e.encLost=0;pop(e,'Encore next turn!','#ff7ad8');say('Ossian prepares Encore of Strangers for NEXT turn. Make him lose 2 Clashes this turn to cancel it!')}}}}}
+// two-phase bosses (EDEF.phases=[p1,p2] share of the total HP): Phase 1 falling ends the turn, the cutscene plays, then Phase 2 starts in the same battle
+const PHASECUT={ossian:cb=>{if(typeof playOssianCutscene==='function')playOssianCutscene(cb);else cb()}};
+let CUTSKIP=0;
+function cutSkip(){return CUTSKIP||SPEEDK<.1}
+function phaseDown(){return U.find(e=>e.side==='enemy'&&e.hp<=0&&!e.ph2&&EDEF[e.kind].phases)}
+function playPhaseCut(kind){return new Promise(r=>{const f=PHASECUT[kind];if(!f||cutSkip())return r();(window.__CUTLOG=window.__CUTLOG||[]).push('cut:'+kind);f(r)})}
+function enterPhase2(e){const d=EDEF[e.kind];
+ e.ph2=1;e.p2t=turn;e.pi=0;e.mhp=Math.round((e.hpT||e.mhp)*d.phases[1]/5)*5;e.hp=e.mhp;e.fade=1;e.res=0;e.panic=0;e.cancel=0;e.allUnb=0;
+ for(const k of debuffs(e))delete e.st[k];delete e.st.Jar;delete e.st.Encore;
+ if(e.kind==='ossian'){e.sr=[e.sr[0]+2,e.sr[1]+2];e.heads=60;e.threat='Aria';e.nsl=5;e.img='E_ossian_2';SAVE.seen=SAVE.seen||{};SAVE.seen.ossian2=1;e.hy=d.hy2||e.hy;e.scx=d.sc2;if(d.n2)e.n=d.n2;e.hollow=1;
+  pop(e,'The Silk flares!','#cfe0ff');say('Phase 2: The Unclaimed Lot. Resolve reset, debuffs cleared. He is faster and acts 5 times a turn.');lg('The Silk swallows Ossian whole: The Unclaimed Lot rises.')}}
 // called by clash() when an enemy loses a Clash
 function enemyLostClash(e){if(e.side!=='enemy'||e.hp<=0)return;
  if(e.kind==='garrick'&&pot(e,'Charge')>0){e.st.Charge.p--;if(!e.st.Charge.p)delete e.st.Charge;pop(e,'Charge −1','#ffe640',1)}

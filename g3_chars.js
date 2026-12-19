@@ -42,8 +42,10 @@ function rosterCard(k,x,y,w,h,hov,o){const nf=o.nf||17,tf=o.tf||11;c.drawImage(c
  elemDot(CHEL[k],x+w-20,y+20,13);
  c.fillStyle='#f4ead6';c.font=`bold ${nf}px ${FONT}`;c.textAlign='center';c.fillText(CH[k].n,x+w/2,y+h-tf-15);c.fillStyle='#c8b48c';c.font=`${tf}px ${FONT}`;{const I=curId(k);c.fillText('★'.repeat(I.star)+' '+I.title,x+w/2,y+h-10,w-8)}
  const nd=SAVE.inv.t1||SAVE.inv.t2||SAVE.inv.t3||SAVE.inv.t4;if(nd&&charLv(k)<LVMAX){c.fillStyle='#e8442a';c.beginPath();c.arc(x+w-4,y+h-4,7,0,7);c.fill()}}
-function drawChars(){cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.84)';c.fillRect(0,0,1280,720);
- btn(20,18,120,46,'◀ BACK',()=>fadeTo(goMenu),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('CHARACTER',160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;c.fillText('Tap a contractor to level up, read skills, and set the deck.',395,52);
+// T = null: hub CHARACTER screen. T = {title,sub,back,open(k),ident} : the pre-battle team screen reuses it as is.
+function drawChars(){charsScreen(null)}
+function charsScreen(T){cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.84)';c.fillRect(0,0,1280,720);
+ btn(20,18,120,46,'◀ BACK',T?T.back:()=>fadeTo(goMenu),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';const ttl=T?T.title:'CHARACTER';c.fillText(ttl,160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;if(T){c.font=`bold 34px ${FONT}`;const sx=160+c.measureText(ttl).width+34;c.font=`italic 17px Georgia,serif`;c.fillText(T.sub,sx,52,1256-sx)}else c.fillText('Tap a contractor to level up, read skills, and set the deck.',395,52);
  // sidebar
  c.fillStyle='rgba(28,16,10,.96)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(24,84,180,128,10);c.fill();c.stroke();c.fillStyle='#c8b48c';c.font=`bold 12px ${FONT}`;c.textAlign='center';c.fillText('COMPANY',114,102);
  if(LOGO)c.drawImage(LOGO,49,106,130,99);
@@ -58,7 +60,7 @@ function drawChars(){cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,
   c.save();if(hov)c.translate(0,-4);c.fillStyle='#0e0806';c.fillRect(x-3,y-3,w+6,h+6);
   if(k){rosterCard(k,x,y,w,h,hov,{});
    if(CDET){c.fillStyle='rgba(10,6,4,.82)';c.fillRect(x,y+36,w,92);c.fillStyle='#f4ead6';c.font=`bold 13px ${FONT}`;c.textAlign='left';const lv=charLv(k);[['HP',hpAt(k,lv)],['Speed',CH[k].spd.join('–')],['Def Lv',lv+CH[k].defM],['Skills',(CH[k].t1.concat(CH[k].t2).filter(owned).length)+' / 6']].forEach(([a,b],j)=>{c.fillStyle='#c8b48c';c.fillText(a,x+10,y+56+j*20);c.fillStyle='#f4ead6';c.textAlign='right';c.fillText(b,x+w-10,y+56+j*20);c.textAlign='left'})}
-   BTNS.push({x,y,w,h,fn:()=>fadeTo(()=>openChar(k),260)})}
+   BTNS.push({x,y,w,h,fn:T?()=>T.open(k):()=>fadeTo(()=>openChar(k),260)})}
   else{c.globalAlpha=.75;c.drawImage(lockedArt(i),x,y,w,h);c.globalAlpha=1;c.strokeStyle='#3a3028';c.lineWidth=2;c.strokeRect(x,y,w,h);lockIcon(x+w/2,y+h-52,.6);c.fillStyle='#6a5a4a';c.font=`bold 13px ${FONT}`;c.textAlign='center';c.fillText('NOT HIRED',x+w/2,y+h-14)}
   c.restore()}
  // right column: deck elements of the whole team
@@ -66,7 +68,7 @@ function drawChars(){cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,
  c.fillStyle='#ffd27a';c.font=`bold 13px ${FONT}`;c.textAlign='center';c.fillText('TEAM DECK',RX+RW/2,106);c.fillStyle='#c8b48c';c.font=`11px ${FONT}`;c.fillText('cards per element',RX+RW/2,122);
  const cnt={};for(const k of ROSTER){const L=LOAD[k];[[L.t1,3],[L.t2,2],[CH[k].t3,1]].forEach(([s,n])=>{const e=SK[s].el;cnt[e]=(cnt[e]||0)+n})}
  Object.keys(ELEM).filter(e=>e!=='netral').forEach((e,i)=>{const y=148+i*40;elemDot(e,RX+28,y,13);c.fillStyle=cnt[e]?'#f4ead6':'#5a4a3a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText(ELEM[e].name,RX+50,y+5);c.font=`bold 18px ${FONT}`;c.textAlign='right';c.fillText(cnt[e]||0,RX+RW-14,y+6)});
- btn(RX,490,RW,98,'IDENTITY',()=>fadeTo(()=>goIdSel()),{fs:22,fill:'#7a2a8a',col:'#f0c0ff'});
+ btn(RX,490,RW,98,'IDENTITY',T?T.ident:()=>fadeTo(()=>goIdSel()),{fs:22,fill:'#7a2a8a',col:'#f0c0ff'});
   if(NOTE&&TNOW-NOTE.t<2){c.fillStyle='#ffb080';c.font=`bold 16px ${FONT}`;c.textAlign='left';c.fillText(NOTE.x,232,598)}}
 // ---------- scrollable text box (wheel + drag) ----------
 let CSCR=0,CSCRK='',SCRB=null,SCRD=null;
@@ -187,7 +189,7 @@ function drawLvPop(k){BTNS=[];SCRB=null;c.fillStyle='rgba(0,0,0,.62)';c.fillRect
 let IDCH='bd',IDSEL=null;
 function goIdSel(k){MODE='idsel';if(k)IDCH=k;IDSEL=eqId(IDCH);ov.style.display='none';ov.innerHTML=''}
 function drawIdSel(){SCRB=null;cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.86)';c.fillRect(0,0,1280,720);
- btn(20,18,120,46,'◀ BACK',()=>fadeTo(CHRET?()=>{const t=CTAB;openChar(IDCH);CTAB=t}:goChars),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('IDENTITY',160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;c.fillText('Choose the costume and fighting style each contractor wears into battle.',340,52);
+ btn(20,18,120,46,'◀ BACK',()=>fadeTo(CHRET?(IDTEAM?teamBack:()=>{const t=CTAB;openChar(IDCH);CTAB=t}):goChars),{fs:20});c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('IDENTITY',160,52);c.fillStyle='#c8b48c';c.font=`italic 17px Georgia,serif`;c.fillText('Choose the costume and fighting style each contractor wears into battle.',340,52);
  ROSTER.forEach((k,i)=>{const y=84+i*84,on=IDCH===k;c.fillStyle=on?'#5a2a10':'rgba(26,16,10,.9)';c.strokeStyle=on?'#ffd27a':'#4a3a2a';c.lineWidth=on?3:1.5;c.beginPath();c.roundRect(24,y,180,74,10);c.fill();c.stroke();
   c.drawImage(IMG['por_'+k],30,y+5,64,64);c.fillStyle=on?'#ffd27a':'#f4ead6';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText(CH[k].n,100,y+32);c.fillStyle='#c8b48c';c.font=`12px ${FONT}`;c.fillText('Lv '+charLv(k)+' · '+IDLIST.filter(id=>IDENT[id].ch===k&&idOwned(id)).length+' owned',100,y+54);
   BTNS.push({x:24,y,w:180,h:74,fn:()=>{IDCH=k;IDSEL=eqId(k)}})});
@@ -219,47 +221,24 @@ function drawIdSel(){SCRB=null;cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rg
  if(NOTE&&TNOW-NOTE.t<2){c.fillStyle='#8af0a0';c.font=`bold 16px ${FONT}`;c.textAlign='center';c.fillText(NOTE.x,DX+DW/2,DY+DH+24)}}
 
 // ---------- pre-battle TEAM screen (MODE 'battle', phase 'loadout') ----------
-// Same look as the CHARACTER roster. Tapping a contractor opens the normal character screen (drawChar);
-// with CHRET='loadout' its back button returns here with the battle still pending.
-function openCharFromTeam(k){hideTeamOv();CHRET='loadout';openChar(k)}
-function teamBack(){CHRET=null;CLV=null;openLoadout()}
-function drawTeam(){c.setTransform(R,0,0,R,0,0);cover(bgCanvas('06_bobbin_dawn'));c.fillStyle='rgba(10,6,4,.84)';c.fillRect(0,0,1280,720);
- // header (the ◀ BACK button itself is HTML in #ov, at 20,18,120×46)
- c.fillStyle='#f4ead6';c.font=`bold 34px ${FONT}`;c.textAlign='left';c.fillText('CHOOSE YOUR TEAM',160,52);
- c.fillStyle='#e8862a';c.font=`bold 20px ${FONT}`;c.textAlign='right';c.fillText('⚔ '+BCUR.n+(BCUR.waves?' · '+BCUR.waves.length+' waves':'')+(FARMRUN?' · '+FARMRUN.total+' battle'+(FARMRUN.total>1?'s':''):''),1256,50,700);
- // enemies
- const allF=BCUR.waves?BCUR.waves.flat():BCUR.foes,foes=[...new Set(allF)];
- c.fillStyle='rgba(28,16,10,.96)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(24,80,1232,96,10);c.fill();c.stroke();
- const iw=Math.min(410,(1232-16)/foes.length);
- foes.forEach((k,i)=>{const E=EDEF[k],x=32+i*iw,y=88;c.fillStyle='#0e0806';c.fillRect(x,y,80,80);const P=IMG['por_E_'+k];if(P)c.drawImage(P,x+2,y+2,76,76);c.strokeStyle='#c8963a';c.lineWidth=2;c.strokeRect(x,y,80,80);
-  const tx=x+92,tw=iw-104;c.textAlign='left';c.fillStyle='#f4ead6';c.font=`bold 18px ${FONT}`;c.fillText(E.n+'  ×'+allF.filter(q=>q===k).length,tx,y+20,tw);
-  c.fillStyle='#c8b48c';c.font=`15px ${FONT}`;c.fillText('Lv '+(BCUR.lv||E.lv)+' · '+E.threat+' · '+ELEM[E.el].name,tx,y+44,tw);
-  c.fillStyle='#8af0a0';c.fillText('Weak: '+wkText(E.wk,1),tx,y+68,tw)});
- // team panel
- const PX=24,PY=196,PW=1232,PH=420;frameBox(PX,PY,PW,PH);c.fillStyle='rgba(22,14,10,.98)';c.fillRect(PX,PY,PW,PH);
- c.fillStyle='#3a2416';c.fillRect(PX,PY,PW,40);c.fillStyle='#ffd27a';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText('CONTRACTORS',PX+16,PY+27);
- c.fillStyle='#c8b48c';c.font=`italic 16px Georgia,serif`;c.fillText('Tap a contractor to level up, change Identity, or read skills.',PX+150,PY+27);
- ROSTER.forEach((k,i)=>{const x0=PX+8+i*408,y0=PY+48,w=400,h=364,d=CH[k],L=LOAD[k],I=curId(k),lv=charLv(k);const hov=ptr&&ptr.x>x0&&ptr.x<x0+w&&ptr.y>y0&&ptr.y<y0+h;
-  c.fillStyle=hov?'rgba(70,44,24,.75)':'rgba(40,26,16,.7)';c.strokeStyle=hov?'#ffe8a0':'#6a4a2a';c.lineWidth=hov?3:1.5;c.beginPath();c.roundRect(x0,y0,w,h,10);c.fill();c.stroke();
-  // card (same as the roster card)
-  const cx0=x0+12,cy0=y0+12,cw=144,chh=225;c.save();if(hov)c.translate(0,-3);c.fillStyle='#0e0806';c.fillRect(cx0-3,cy0-3,cw+6,chh+6);rosterCard(k,cx0,cy0,cw,chh,hov,{nf:18,tf:14});c.restore();
-  // info
-  const X=x0+170,TW=w-182;c.textAlign='left';c.fillStyle='#f4ead6';c.font=`bold 26px ${FONT}`;c.fillText(d.n,X,y0+40,TW-96);
-  c.fillStyle='#5a3a1a';c.strokeStyle='#c8963a';c.lineWidth=1.5;c.beginPath();c.roundRect(x0+w-102,y0+14,90,30,6);c.fill();c.stroke();c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='center';c.fillText('MANAGE ▸',x0+w-57,y0+34);c.textAlign='left';
-  c.fillStyle=STARCOL[I.star];c.font=`bold 15px ${FONT}`;c.fillText('★'.repeat(I.star),X,y0+66);const sw=c.measureText('★'.repeat(I.star)+' ').width;c.fillStyle='#c8b48c';c.font=`15px ${FONT}`;c.fillText(I.title,X+sw,y0+66,TW-sw);
-  c.fillStyle='#c8b48c';c.font=`bold 16px ${FONT}`;c.fillText('LV',X,y0+112);c.fillStyle='#f4ead6';c.font=`bold 42px ${FONT}`;c.fillText(lv,X+26,y0+118);
-  const need=expNeed(lv),ex=SAVE.exp[k];c.fillStyle='#2a1a12';c.fillRect(X+92,y0+100,TW-92,10);c.fillStyle='#e8442a';c.fillRect(X+92,y0+100,(TW-92)*(lv>=LVMAX?1:Math.min(1,ex/need)),10);
-  c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText(lv>=LVMAX?'MAX':'EXP '+ex+' / '+need,X+92,y0+92);
-  c.font=`bold 19px ${FONT}`;c.fillStyle='#f4ead6';iconHeart(X+10,y0+152,1.1);c.fillText(hpAt(k,lv),X+24,y0+160);iconBoot(X+90,y0+152,.9);c.fillText(d.spd[0]+'–'+d.spd[1],X+106,y0+160);iconShield(X+164,y0+152,1.1);c.fillText(lv+d.defM,X+180,y0+160);
-  c.fillStyle='#8a7a6a';c.font=`14px ${FONT}`;c.fillText('HP',X+24,y0+180);c.fillText('Speed',X+106,y0+180);c.fillText('Def',X+180,y0+180);
-  const P=PASS[k];if(ICONSALL[P.icon])c.drawImage(ICONSALL[P.icon],X,y0+194,36,36);c.fillStyle='#f4ead6';c.font=`bold 15px ${FONT}`;c.fillText(P.n,X+44,y0+210,TW-44);c.fillStyle='#c83a3a';c.font=`14px ${FONT}`;c.fillText('Passive',X+44,y0+228);
-  // battle deck
-  [[L.t1,'I ×3'],[L.t2,'II ×2'],[d.t3,'III ×1'],[d.def,'DEF']].forEach(([s2,lab],j)=>{const cx=x0+68+j*92,cy=y0+286;skillDisc(s2,cx,cy,24);c.fillStyle='#c8b48c';c.font=`bold 14px ${FONT}`;c.textAlign='center';c.fillText(lab,cx,y0+352)});
-  BTNS.push({x:x0,y:y0,w,h,fn:()=>{hideTeamOv();fadeTo(()=>{CHRET='loadout';openChar(k)},260)}})});
- // team deck elements
- c.fillStyle='rgba(28,16,10,.96)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(24,632,900,72,10);c.fill();c.stroke();
- c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText('TEAM DECK',40,662);c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText('cards per element',40,684);
- const cnt={};for(const k of ROSTER){const L=LOAD[k];[[L.t1,3],[L.t2,2],[CH[k].t3,1]].forEach(([s2,n])=>{const e=SK[s2].el;cnt[e]=(cnt[e]||0)+n})}
- const es=Object.keys(cnt),st=Math.min(150,720/Math.max(1,es.length));es.forEach((e,i)=>{const x=196+i*st;elemDot(e,x+14,668,13);c.fillStyle='#f4ead6';c.font=`bold 20px ${FONT}`;c.textAlign='left';c.fillText('×'+cnt[e],x+34,666);c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText(ELEM[e].name,x+34,688,st-40)});
- if(NOTE&&TNOW-NOTE.t<2){c.fillStyle='#ffb080';c.font=`bold 16px ${FONT}`;c.textAlign='center';c.fillText(NOTE.x,640,190)}}
+// Exactly the CHARACTER screen (charsScreen), plus a bottom strip: the enemies and BEGIN BATTLE (HTML #go, tests click it).
+// Tapping a contractor opens the normal character screen (drawChar) and IDENTITY opens the Identity select;
+// with CHRET='loadout' their back buttons return here with the battle still pending.
+let IDTEAM=0;// 1 = Identity select was opened straight from the team screen (its BACK returns here)
+function openCharFromTeam(k){hideTeamOv();CHRET='loadout';IDTEAM=0;openChar(k)}
+function teamBack(){CHRET=null;CLV=null;IDTEAM=0;openLoadout()}
+function teamCancel(){hideTeamOv();const f=!!FARMRUN;SC=null;FARMRUN=null;fadeTo(f?goFarm:goStages)}
+const TEAMUI={title:'CHOOSE YOUR TEAM',sub:'Tap a contractor to level up, read skills, and set the deck.',back:teamCancel,
+ open:k=>{hideTeamOv();fadeTo(()=>{CHRET='loadout';IDTEAM=0;openChar(k)},260)},
+ ident:()=>{hideTeamOv();fadeTo(()=>{CHRET='loadout';IDTEAM=1;goIdSel(IDCH)},260)}};
+function drawTeam(){c.setTransform(R,0,0,R,0,0);charsScreen(TEAMUI);
+ // bottom strip: this battle's enemies (BEGIN BATTLE sits to its right, HTML #go at 938,604 318×100)
+ const allF=BCUR.waves?BCUR.waves.flat():BCUR.foes,foes=[...new Set(allF)];const X=24,Y=604,Wd=900,Hd=100;
+ c.fillStyle='rgba(28,16,10,.96)';c.strokeStyle='#8a6a40';c.lineWidth=2;c.beginPath();c.roundRect(X,Y,Wd,Hd,10);c.fill();c.stroke();
+ c.fillStyle='#e8862a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText('⚔ '+BCUR.n+(BCUR.waves?' · '+BCUR.waves.length+' waves':'')+(FARMRUN?' · '+FARMRUN.total+' battle'+(FARMRUN.total>1?'s':''):''),X+14,Y+22,Wd-28);
+ const iw=Math.min(440,(Wd-20)/foes.length);
+ foes.forEach((k,i)=>{const E=EDEF[k],x=X+12+i*iw,y=Y+32,ps=60;c.fillStyle='#0e0806';c.fillRect(x,y,ps,ps);const P=IMG['por_E_'+k];if(P)c.drawImage(P,x+2,y+2,ps-4,ps-4);c.strokeStyle='#c8963a';c.lineWidth=2;c.strokeRect(x,y,ps,ps);
+  const tx=x+ps+10,tw=iw-ps-22;c.textAlign='left';c.fillStyle='#f4ead6';c.font=`bold 16px ${FONT}`;c.fillText(E.n+'  ×'+allF.filter(q=>q===k).length,tx,y+16,tw);
+  c.fillStyle='#c8b48c';c.font=`14px ${FONT}`;c.fillText('Lv '+(BCUR.lv||E.lv)+' · '+E.threat+' · '+ELEM[E.el].name,tx,y+36,tw);
+  c.fillStyle='#8af0a0';c.fillText('Weak: '+wkText(E.wk,1),tx,y+56,tw)})}
 window.__PW.teamChar=openCharFromTeam;window.__PW.teamBack=teamBack;

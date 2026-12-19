@@ -177,10 +177,15 @@ const CSO=(function(){
   const fit=()=>{const r=(g||document.body).getBoundingClientRect();const w=g?r.width:innerWidth,h=g?r.height:innerHeight;
    Object.assign(CV.style,{left:(g?r.left:0)+'px',top:(g?r.top:0)+'px',width:w+'px',height:h+'px'})};
   fit();document.body.appendChild(CV);MC=CV.getContext('2d');return fit}
- function play(onDone){const fit=makeCanvas();addEventListener('resize',fit);
+ // ---- sound (sfx.js, synthesised). Music is muted for the whole cutscene (window.CUT_MUTE, read by bgmTick) ----
+ // [time, cue]: thread snaps while the Silk tears loose, shimmer as the cocoon winds (41.2-44.4), crystal burst on the flash
+ const CUES=[[7.6,'snap'],[9.4,'snap'],[10.8,'snap'],[12.3,'snap'],[13.7,'snap'],[16.6,'snap'],[19.6,'snap'],[23.0,'snap'],[27.2,'snap'],[30.8,'snap'],
+  [34.2,'snap'],[37.8,'snap'],[39.6,'snap'],[40.5,'snap'],[41.2,'shimmer'],[44.4,'crystal']];
+ function cue(G,k){try{if(typeof sfxGroup!=='function'||!G||!G.x)return;if(k==='snap')sfxSnap(G);else if(k==='shimmer')sfxShimmer(G,3.2);else if(k==='crystal')sfxCrystal(G)}catch(e){}}
+ function play(onDone){const fit=makeCanvas();addEventListener('resize',fit);window.CUT_MUTE=1;const G=typeof sfxGroup==='function'?sfxGroup(.85):null;let lastT=0;
   const S={t:0,line:null,typed:0,full:0,tapped:0,done:0};let last=performance.now(),raf=0;
   function finish(){if(S.done)return;S.done=1;cancelAnimationFrame(raf);removeEventListener('resize',fit);window.removeEventListener('keydown',onKey,true);window.__CSSTATE=null;window.__CSSEEK=null;
-   CV.remove();CV=null;MC=null;if(onDone)onDone()}
+   if(G)G.fade(.3);CV.remove();CV=null;MC=null;window.CUT_MUTE=0;if(onDone)onDone()}
   function advance(){S.tapped=1;const t=S.t;if(S.line&&!S.full&&S.typed<S.line[3].length){S.full=1;return}
    if(LOCKS.some(([a,b])=>t>=a&&t<b))return;
    const nx=[...LINES.map(L=>L[0]),...STOPS].filter(v=>v>t+.05).sort((a,b)=>a-b)[0];if(nx==null||nx>=END){finish();return}S.t=nx}
@@ -190,7 +195,8 @@ const CSO=(function(){
   CV.addEventListener('pointerup',onTap);['pointerdown','pointermove','click','wheel'].forEach(ev=>CV.addEventListener(ev,e=>e.stopPropagation()));window.addEventListener('keydown',onKey,true);
   window.__CSSTATE=()=>({t:+S.t.toFixed(2),line:S.line?S.line[3]:null,done:S.done});
   window.__CSSEEK=v=>{S.t=v};
-  function step(now){if(S.done)return;S.t+=Math.min(.1,(now-last)/1000);last=now;const L=lineAt(S.t);if(L!==S.line){S.line=L;S.typed=0;S.full=0}
+  function step(now){if(S.done)return;S.t+=Math.min(.1,(now-last)/1000);last=now;
+   for(const [at,k] of CUES)if(lastT<at&&S.t>=at&&S.t-at<.3)cue(G,k);lastT=S.t;   // cues jumped over by a tap stay silentconst L=lineAt(S.t);if(L!==S.line){S.line=L;S.typed=0;S.full=0}
    if(S.t>=END){finish();return}const pc=c;try{frame(S)}finally{c=pc}raf=requestAnimationFrame(step)}
   raf=requestAnimationFrame(step)}
  return {play,LINES,END};

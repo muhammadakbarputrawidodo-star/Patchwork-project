@@ -22,13 +22,12 @@ function openInfo(u){info=u;const ally=u.side==='ally';const por=url(IMG[ally?'p
  ov.innerHTML=h;ov.style.display='block';fitOv();ov.querySelector('.panel').scrollTop=0;document.getElementById('ovx').onclick=closeInfo}
 function closeInfo(){info=null;ov.style.display='none';ov.innerHTML=''}
 // pre-battle team screen: drawn on the canvas by drawTeam() (g3_chars.js), styled like the CHARACTER menu.
-// Only BACK and BEGIN BATTLE are HTML buttons inside #ov (tests click #go); the rest of #ov lets taps through.
-(function(){const st=document.createElement('style');st.textContent=`#ov.team{background:transparent;pointer-events:none}#ov.team .tb{pointer-events:auto;position:absolute;box-sizing:border-box;border-radius:12px;border:3px solid #c8963a;background:rgba(26,14,10,.9);color:#f4ead6;font:700 20px ${FONT};cursor:pointer;display:flex;align-items:center;justify-content:center}#ov.team .tb:hover{background:#3a2014}#ov.team #ovback{left:20px;top:18px;width:120px;height:46px}#ov.team #go{left:940px;top:632px;width:316px;height:72px;background:linear-gradient(#c8541e,#8a2a0c);border-color:#ffd27a;color:#ffd27a;font-size:28px;letter-spacing:1px;box-shadow:0 0 18px rgba(255,170,60,.35)}#ov.team #go:hover{background:linear-gradient(#e0682a,#a8401a)}`;document.head.appendChild(st)})();
+// Only BEGIN BATTLE is an HTML button inside #ov (tests click #go); the rest of #ov lets taps through.
+(function(){const st=document.createElement('style');st.textContent=`#ov.team{background:transparent;pointer-events:none}#ov.team .tb{pointer-events:auto;position:absolute;box-sizing:border-box;border-radius:12px;border:3px solid #c8963a;background:rgba(26,14,10,.9);color:#f4ead6;font:700 20px ${FONT};cursor:pointer;display:flex;align-items:center;justify-content:center}#ov.team .tb:hover{background:#3a2014}#ov.team #ovback{left:20px;top:18px;width:120px;height:46px}#ov.team #go{left:938px;top:604px;width:318px;height:100px;background:linear-gradient(#c8541e,#8a2a0c);border-color:#ffd27a;color:#ffd27a;font-size:28px;letter-spacing:1px;box-shadow:0 0 18px rgba(255,170,60,.35)}#ov.team #go:hover{background:linear-gradient(#e0682a,#a8401a)}`;document.head.appendChild(st)})();
 function hideTeamOv(){ov.classList.remove('team');ov.style.display='none';ov.innerHTML=''}
 function openLoadout(){MODE='battle';phase='loadout';info=null;result=null;RES=null;CHRET=null;
- ov.innerHTML='<button class="tb" id="ovback">◀ BACK</button><button class="tb" id="go">BEGIN BATTLE ⚔</button>';ov.classList.add('team');ov.style.display='block';fitOv();
- document.getElementById('go').onclick=()=>{hideTeamOv();restart()};
- document.getElementById('ovback').onclick=()=>{hideTeamOv();const f=!!FARMRUN;SC=null;FARMRUN=null;fadeTo(f?goFarm:goStages)}}
+ ov.innerHTML='<button class="tb" id="go">BEGIN BATTLE ⚔</button>';ov.classList.add('team');ov.style.display='block';fitOv();
+ document.getElementById('go').onclick=()=>{hideTeamOv();restart()}}
 function wkText(w,weak){const a=[];for(const [k,v] of Object.entries(w.type))if((v>1)===!!weak)a.push(TYPEN[k]);for(const [k,v] of Object.entries(w.el))if((v>1)===!!weak)a.push(ELEM[k].name);return a.join(', ')||'—'}
 // ---------------- canvas input ----------------
 function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
@@ -47,6 +46,7 @@ cv.addEventListener('pointerup',e=>{if(MODE!=='battle'||result)return;const p=pt
  if(drag){setView(CAM.mode);const t=dropTarget(p);const sl=drag.sl;if(t){sl.def=0;sl.ci=drag.i;sl.target=t}else if(moved)say(SK[drag.k].tg==='ally'?'Drop the chain on an ally':'Drop the chain on an enemy skill');else{sl.def=0;sl.ci=drag.i;sl.target=null}drag=null;hover=null;ptr.opt=null;return}
  if(ptr.opt){if(!moved){if(ptr.opt.def)say('Defense ready: it will Clash with the first attack aimed at this slot');else{const sl=ptr.opt.sl;sl.def=0;sl.ci=ptr.opt.i;sl.target=null}}ptr.opt=null;return}
  if(!ptr.down||moved){ptr.down=0;return}ptr.down=0;
+ if(gearHit(p)){if(!openBattleSettings())say('Settings open between turns');return}
  if(p.x>VBTN.x&&p.x<VBTN.x+VBTN.w&&p.y>VBTN.y&&p.y<VBTN.y+VBTN.h){cycleView();return}
  if(phase==='plan'&&near(p,GEAR,62)){setView(CAM.mode);runTurn();return}
  if(p.x>ABTN.x&&p.x<ABTN.x+ABTN.w&&p.y>ABTN.y&&p.y<ABTN.y+ABTN.h){AUTOB=AUTOB?0:1;SAVE.autoB=AUTOB;saveGame();say(AUTOB?'Auto battle ON':'Auto battle OFF');if(AUTOB&&phase==='plan')scheduleAuto();return}
@@ -55,12 +55,12 @@ cv.addEventListener('pointerup',e=>{if(MODE!=='battle'||result)return;const p=pt
  const u=unitAt(p);if(u&&phase!=='end'){openInfo(u);return}
  for(const es of enemySlots())if(near(p,slotPos(es),30)){openInfo(es.u);return}
  if(p.x<84&&p.y>130&&p.y<345){const k=['bd','ps','wm'][Math.floor((p.y-134)/70)];const a=U.find(v=>v.key===k);if(a)openInfo(a)}});
-function restart(){WAVEI=0;if(BCUR.waves)BCUR.foes=BCUR.waves[0];U=[mkUnit('bd','ally',0),mkUnit('ps','ally',1),mkUnit('wm','ally',2)].concat(BCUR.foes.map((k,i)=>mkUnit(k,'enemy',i,BCUR.foes.length,BCUR.lv)));nameFoes();
+function restart(){if(bossIntroGate(restart))return;WAVEI=0;if(BCUR.waves)BCUR.foes=BCUR.waves[0];U=[mkUnit('bd','ally',0),mkUnit('ps','ally',1),mkUnit('wm','ally',2)].concat(BCUR.foes.map((k,i)=>mkUnit(k,'enemy',i,BCUR.foes.length,BCUR.lv)));nameFoes();
  SLOTS=[];LASTA=null;LASTBY={};endWhy='';RES=null;FXS=[];
  for(const a of alive('ally')){a.deck=shuffle(fullDeck(a.key));a.hand=[]}Object.assign(CAM,{x:682,y:300,z:1,tx:682,ty:300,tz:1,lock:0,mode:'all'});
  turn=1;result=null;heroUsed=0;heroGuard=null;log=[];pops=[];banners=[];PCACHE.clear();idStartBattle();startTurn()}
 function loop(){const tm=MODE==='battle'&&phase==='loadout';if(!tm&&ov.classList.contains('team'))hideTeamOv();
- if(MODE==='battle'){c=MC;BTNS=[];TNOW=(performance.now()-T0)/1000;if(tm)drawTeam();else draw();drawTrans();bgmTick('battle')}else drawScreens();requestAnimationFrame(loop)}
+ if(MODE==='battle'){c=MC;BTNS=[];TNOW=(performance.now()-T0)/1000;if(tm)drawTeam();else{draw();if(!result&&phase!=='load')battleGear()}drawTrans();bgmTick('battle')}else drawScreens();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__PW={get SLOTS(){return SLOTS},get phase(){return phase},get U(){return U},set fast(v){SPEEDK=v?0.05:1},openLoadout,autoPlan,runTurn,get result(){return result}};
 window.__PW.startBattle=startBattle;window.__PW.dbg=()=>({turn,U:U.map(u=>[u.n,u.hp,u.mhp,JSON.stringify(u.st)])});const _dmg0=dmg;window.__PW.skip=skipScene;window.__PW.pickChoice=i=>{const ch=SC.choice;if(!ch)return;BTNS=[];drawScene();const bs=BTNS.slice(-((ch.kind==='topics'?ch.left.length:ch.n.opts.length)));bs[i].fn()};window.__PW.startStage=startStage;window.__PW.go=m=>{({title:goTitle,menu:goMenu,stages:goStages,settings:goSettings,farm:goFarm,chars:goChars,idsel:()=>goIdSel('bd'),drive:goDrive,theater:goTheater,char:()=>openChar('bd'),storage:goStorage,loom:goLoom})[m]()};window.__PW.weave=n=>weave(n);window.__PW.data=()=>({IDENT,IDLIST,SK,PASS,ST,ELEM,ICONSALL,IMG,vnPortrait,bgCanvas});window.__PW.equip=id=>equipId(id);window.__PW.give=(k,n)=>{SAVE.inv[k]=(SAVE.inv[k]||0)+n};window.__PW.ownId=id=>{SAVE.ids.push(id)};window.__PW.side=id=>startSide(SIDE.find(q=>q.id===id));window.__PW.ssel=id=>{SIDESEL=id};window.__PW.vnp=k=>vnPortrait(k).toDataURL();window.__PW.boss=(f,pose)=>{const e=U.find(v=>v.kind==='ossian');if(f!=null)e.hp=Math.floor(e.mhp*f);if(pose!==undefined)e.pose=pose;return [e.hp,e.ph2,e.n]};window.__PW.openChar=k=>openChar(k);window.__PW.setT=(t)=>{CTAB=t};window.__PW.lvpop=()=>{CLV={t1:0,t2:0,t3:0,t4:0}};window.__PW.startFarmT=(i,n)=>startFarm(FARMT[0].tiers[i],n);Object.defineProperty(window.__PW,'FSEL',{get:()=>FSEL});Object.defineProperty(window.__PW,'WV',{get:()=>WV});window.__PW.startFarm=(i,n)=>startFarm(FARM[0].tiers[i],n);Object.defineProperty(window.__PW,'SAVE',{get:()=>SAVE});Object.defineProperty(window.__PW,'mode',{get:()=>MODE});Object.defineProperty(window.__PW,'SC',{get:()=>SC});Object.defineProperty(window.__PW,'U',{get:()=>U});window.__PW.info=u=>openInfo(u);

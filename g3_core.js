@@ -1,8 +1,8 @@
 // ---------------- units ----------------
 let endWhy='',FXS=[],U=[],turn=1,phase='load',cueNext=null,log=[],pops=[],banners=[],clashNum=null,result=null,heroUsed=0,heroGuard=null,flash=null,pairs=new Map();
 function mkUnit(key,side,i,nfoes,lvO){if(side==='ally'){const d=CH[key];const lv=charLv(key);const hp=hpAt(key,lv);return{key,side,n:d.n,lv,defM:d.defM,hp,mhp:hp,res:0,sr:d.spd,st:{},wx:[385,480,275][i],wy:[400,285,285][i],x:0,y:0,k:.72,slots:[],hand:[],deck:[]}}
- const d=EDEF[key],solo=nfoes===1;if(typeof SAVE!=='undefined'){SAVE.seen=SAVE.seen||{};SAVE.seen[key==='brat2'?'brat':key]=1}const lv=Math.min(ELVMAX,lvO||d.lv);const hp=eHpAt(key,lv);
- return{key:'E'+i,kind:key,side,n:d.n,lv,defM:d.defM||0,hp,mhp:hp,res:0,sr:d.spd.slice(),st:{},wx:solo?975:nfoes>3?[960,860,1070,1160,770][i]:[965,870,1075][i],wy:solo?360:nfoes>3?[405,290,290,410,410][i]:[400,285,285][i],x:0,y:0,k:.72,kb:.72,hy:d.hy,heads:d.heads,wk:d.wk,img:'E_'+key,pi:0,threat:d.threat,nsl:(typeof BCUR!=='undefined'&&BCUR&&BCUR.eslots)||d.slots||1,slots:[],orig:d.orig,jars:d.boss?4:0}}
+ const d=EDEF[key],solo=nfoes===1;if(typeof SAVE!=='undefined'){SAVE.seen=SAVE.seen||{};SAVE.seen[key==='brat2'?'brat':key]=1}const lv=Math.min(ELVMAX,lvO||d.lv);const hpT=eHpAt(key,lv),hp=d.phases?Math.round(hpT*d.phases[0]/5)*5:hpT;
+ return{key:'E'+i,kind:key,side,n:d.n,lv,defM:d.defM||0,hp,mhp:hp,res:0,sr:d.spd.slice(),st:{},wx:solo?975:nfoes>3?[960,860,1070,1160,770][i]:[965,870,1075][i],wy:solo?360:nfoes>3?[405,290,290,410,410][i]:[400,285,285][i],x:0,y:0,k:.72,kb:.72,hy:d.hy,heads:d.heads,wk:d.wk,img:'E_'+key,pi:0,threat:d.threat,nsl:(typeof BCUR!=='undefined'&&BCUR&&BCUR.eslots)||d.slots||1,slots:[],orig:d.orig,jars:d.boss?4:0,hpT}}
 function alive(side){return U.filter(u=>u.side===side&&u.hp>0)}
 function pot(u,k){return u.st[k]?u.st[k].p:0}
 function buffs(u){return Object.keys(u.st).filter(k=>!ST[k].d&&!ST[k].mech)}

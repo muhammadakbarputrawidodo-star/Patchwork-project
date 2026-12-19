@@ -49,8 +49,21 @@ Baris 8 hanya menyinggung kursi Row A Seat 13 tanpa menyebut nama. Suara-suara d
 - Not yet in `build_g3.py`. When it is added, put `cutscene_ossian.js` after the libs (it needs `npcOssian`, `npcOssianHollow`, `vnPortrait`, `bgCanvas`).
 - Battle music keeps playing under it; the owner can decide whether phase 2 should start with silence.
 
-## Ossian fight rework (owner decisions, not implemented yet)
-Nothing below is in the game yet. Engine work comes later, after the owner says so.
+## Ossian fight rework (owner decisions, IMPLEMENTED)
+Implemented in the engine (stage `boss`, `BTL.boss` in `g3_enemies.js`):
+- `BTL.boss.foes=['ossian']` (solo) and `BTL.boss.intro='ossian'`. `EDEF.ossian.phases=[.25,.75]`.
+- Total HP = 2090 (Ossian's level-11 HP, `HPK.ossian` lowered 2.2 → 1.9; old encounter was Ossian 2420 + 2 Rowdies 200). Phase 1 = 525 HP, Phase 2 = 1570 HP (`mkUnit` stores the total in `hpT`).
+- Phase 1 reaching 0 HP ends the turn (`checkEnd` → `phaseDown()`), the turn wraps up normally, then
+  `playPhaseCut()` plays `playOssianCutscene` and `enterPhase2()` revives him as The Unclaimed Lot:
+  HP = 75 % of the total, Resolve 0, panic cleared, every debuff removed, Jars gone, Speed +2, 5 slots,
+  Encore every 3rd turn (same pattern as before). Contractors keep HP, statuses, hand and turn count.
+- The old "below 50 % HP" transform in `enemySpecials` is removed.
+- Boss intro: `bossIntroGate()` (`g3_story.js`, called at the top of `restart()`) plays `BOSS_INTRO[BCUR.intro]`
+  after BEGIN BATTLE; a retry plays it again. Any future final boss only needs `intro:'<key>'` on its stage.
+- Tests/autoplay: fast mode (`__PW.fast=1`) or `__PW.noCut(1)` skips intro and cutscene; `__PW.skipCut()` ends
+  whichever one is playing; `window.__CUTLOG` lists what played.
+
+Original notes:
 
 - **Two separate phases.** The fight is split into Phase 1 and Phase 2 (two battles back to back).
   - Phase 1 = **25 %** of Ossian's total HP. Phase 2 (The Unclaimed Lot) = **75 %** of total HP.

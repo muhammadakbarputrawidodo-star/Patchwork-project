@@ -18,7 +18,7 @@ const OPTY=[566,486],PORY=655,GEAR={x:1030,y:618},WR={x:1100,y:590,w:160,h:58};l
 function dashCols(){const cols=[];for(const k of ['wm','ps','bd']){const u=U.find(v=>v.key===k);if(!u)continue;if(u.hp<=0||!u.slots||!u.slots.length){cols.push({u,sl:null});continue}for(const sl of u.slots)cols.push({u,sl})}
  const n=cols.length,w=Math.min(160,760/Math.max(1,n));const x0=600-(n-1)*w/2;cols.forEach((q,i)=>q.x=x0+i*w);return cols}
 function slotPos(sl){const h=headPos(sl.u);const n=sl.u.slots.length;return{x:h.x+(sl.i-(n-1)/2)*60,y:h.y}}
-function headPos(u){return{x:u.x,y:u.y-(u.side==='ally'?194:u.hy)*u.k}}
+function headPos(u){const y=u.y-(u.side==='ally'?194:u.hy)*u.k;return{x:u.x,y:u.side==='ally'?y:Math.max(110,y)}}// tall bosses: keep skill slots below the top buttons
 let drag=null,hover=null,ptr={x:0,y:0,down:0,sx:0,sy:0};
 function coinRow(x,y,sk,sz=14,coins){const n=sk.nc||0;const w=n*(sz+3);for(let i=0;i<n;i++){const cx=x-w/2+i*(sz+3)+sz/2;const cn=coins?coins[i]:null;
   let im;if(cn){im=cn.st==='broken'?IMG.cB:cn.st==='cracked'?IMG.uC:cn.face==='T'?IMG.cT:(cn.unb?IMG.uH:IMG.cH)}else im=(sk.unb==='all'||(sk.unb||[]).includes(i))?IMG.uH:IMG.cH;

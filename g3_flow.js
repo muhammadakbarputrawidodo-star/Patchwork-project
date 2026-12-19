@@ -79,8 +79,8 @@ async function runTurn(){if(phase!=='plan')return;phase='act';info&&closeInfo();
  for(const u of U){if(u.hp>0&&u.st.Burn){const b=u.st.Burn;fixDmg(u,b.p,'#ff8a3a');if(--b.c<=0)delete u.st.Burn}}
  idEndTurn();{const ce=checkEnd();if(ce===1)return;if(ce===2)wave=1}
  for(const u of U){if(u.hp<=0)continue;u.stunImm=u.st.Stun?1:0;u.seatImm=u.st.Seated&&!u.st.Seated.fresh?1:0;for(const k of Object.keys(u.st)){if(ST[k].kind==='turn'){if(u.st[k].fresh){delete u.st[k].fresh;continue}u.st[k].c--;if(u.st[k].c<=0)delete u.st[k]}}}
- turn++;banners=[];await sleep(300);if(wave){say('WAVE '+(WAVEI+1)+' / '+BCUR.waves.length);await sleep(900)}startTurn()}
-function checkEnd(){for(const e of alive('enemy')){const d=EDEF[e.kind];if(d.endAt&&e.hp<e.mhp*d.endAt){e.hp=0;pop(e,'Bobbin rams it!','#f0c060');for(const o of alive('enemy'))o.hp=0;endWhy='Bobbin roars in and rams the Tidecaller back into the canal!'}}
+ turn++;banners=[];await sleep(300);const pd=phaseDown();if(pd){phase='cut';pops=[];FXS=[];await sleep(600);await playPhaseCut(pd.kind);if(result)return;enterPhase2(pd);await sleep(500)}else if(wave){say('WAVE '+(WAVEI+1)+' / '+BCUR.waves.length);await sleep(900)}startTurn()}
+function checkEnd(){if(phaseDown())return 2;for(const e of alive('enemy')){const d=EDEF[e.kind];if(d.endAt&&e.hp<e.mhp*d.endAt){e.hp=0;pop(e,'Bobbin rams it!','#f0c060');for(const o of alive('enemy'))o.hp=0;endWhy='Bobbin roars in and rams the Tidecaller back into the canal!'}}
  if(!alive('enemy').length){if(BCUR.waves&&WAVEI<BCUR.waves.length-1){WAVEI++;spawnWave();return 2}result='VICTORY';phase='end';return 1}
  if(!alive('ally').length){result='DEFEAT';phase='end';return 1}return 0}
 function spawnWave(){const foes=BCUR.waves[WAVEI];BCUR.foes=foes;U=U.filter(u=>u.side==='ally').concat(foes.map((k,i)=>mkUnit(k,'enemy',i,foes.length,BCUR.lv)));nameFoes();

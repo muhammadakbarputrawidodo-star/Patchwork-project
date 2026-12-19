@@ -31,14 +31,60 @@ function bgmTick(mode,force){try{
  let cx={};try{cx=window.__BGMCTX?window.__BGMCTX():{}}catch(e){}
  const quiet=BGM_QUIET[mode]||(mode==='settings'&&cx.setret==='scene');
  let want=null,wv=lvl;
- if(mode==='battle'){want=cx.boss?'boss':'battle';if(cx.result)wv=lvl*.45}
+ if(mode==='battle'||(mode==='settings'&&cx.setret==='battle')){want=cx.boss?'boss':'battle';if(cx.result)wv=lvl*.45}
  else if(!quiet)want='theme';
+ const mute=!!window.CUT_MUTE;if(mute)want=null;else if(window.CUT_DUCK!=null)wv*=window.CUT_DUCK;
  BGM.cur=want;if(want)bgmTrack(want);
  for(const k in BGM.tr){const t=BGM.tr[k];if(!t.el)continue;const tgt=(k===want&&!t.bad)?wv:0;
-  t.vol+=(tgt-t.vol)*(force?1:.04);if(Math.abs(t.vol-tgt)<.005)t.vol=tgt;
+  t.vol+=(tgt-t.vol)*(force?1:mute?.2:.04);if(Math.abs(t.vol-tgt)<.005)t.vol=tgt;
   try{t.el.volume=Math.max(0,Math.min(1,t.vol))}catch(e){}
   if(t.vol>0.001&&t.el.paused&&BGM.gest&&!t.bad){const p=t.el.play();if(p&&p.catch)p.catch(()=>{})}
   if(t.vol<=0.001&&!t.el.paused){t.el.pause();if(k!=='theme')try{t.el.currentTime=0}catch(e){}}}
  const th=BGM.tr.theme;BGM.el=th?th.el:null;BGM.vol=th?th.vol:0
 }catch(e){}}
 function bgmState(){const o={cur:BGM.cur};for(const k in BGM.tr){const t=BGM.tr[k];o[k]={src:t.el?t.el.src:null,paused:t.el?t.el.paused:true,vol:+t.vol.toFixed(3),bad:!!t.bad}}return o}
+// ---- cutscene audio (synthesised, no files) ----
+// window.CUT_MUTE = 1 -> all BGM fades to 0 quickly (Ossian transformation cutscene).
+// window.CUT_DUCK = 0..1 -> BGM volume multiplier (boss intro ducks the boss track under its own stings).
+// Every cue goes through a "group" gain so a cutscene can fade all of its sounds at once when it ends or is skipped.
+// Gesture rule: nothing plays unless the AudioContext is already running (it starts on the first tap).
+function _cx(){try{if(!sfxOn())return null;if(!SFX.ctx)sfxInit();const x=SFX.ctx;if(!x)return null;if(x.state==='suspended'){x.resume();return null}return x.state==='running'?x:null}catch(e){return null}}
+function _bus(x){if(SFX.bus&&SFX.bus.context===x)return SFX.bus;const k=x.createDynamicsCompressor();k.threshold.value=-14;k.knee.value=8;k.ratio.value=4;k.attack.value=.004;k.release.value=.2;k.connect(x.destination);return SFX.bus=k}
+function _noise(x){if(SFX.nz&&SFX.nz.sampleRate===x.sampleRate)return SFX.nz;const n=x.sampleRate*2,b=x.createBuffer(1,n,x.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return SFX.nz=b}
+function sfxGroup(vol){const x=_cx();if(!x)return {x:null,out:null,stop(){},fade(){}};const g=x.createGain();g.gain.value=vol==null?1:vol;g.connect(_bus(x));
+ return {x,out:g,fade(sec){try{const t=x.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+(sec||.2));setTimeout(()=>{try{g.disconnect()}catch(e){}},((sec||.2)+.1)*1000)}catch(e){}},stop(){this.fade(.15)}}}
+// envelope helpers: an oscillator / filtered noise burst into dst, starting at t
+function _osc(x,dst,type,f0,f1,t,dur,peak,att){const o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+(att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dst);o.start(t);o.stop(t+dur+.05);return o}
+function _nz(x,dst,ftype,f0,f1,q,t,dur,peak,att){const s=x.createBufferSource();s.buffer=_noise(x);const f=x.createBiquadFilter();f.type=ftype;f.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q||1;
+ const g=x.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+(att||.004));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(dst);s.start(t,Math.random());s.stop(t+dur+.05)}
+// ---- boss intro: menacing ----
+// a strip slams in: sub-bass drop + body thump + noise crack. big = the emblem slam (longer, heavier, with a low tail)
+function sfxSlam(G,big){const x=G.x;if(!x)return;const t=x.currentTime,d=G.out;
+ _osc(x,d,'sine',big?120:96,big?26:34,t,big?1.1:.5,big?.9:.62,.004);
+ _osc(x,d,'triangle',big?260:200,big?50:60,t,big?.45:.22,big?.38:.28,.002);
+ _nz(x,d,'highpass',2600,1200,.7,t,big?.16:.07,big?.5:.32,.001);
+ _nz(x,d,'lowpass',900,120,.8,t,big?.9:.32,big?.55:.3,.003);
+ if(big){_osc(x,d,'sawtooth',55,41,t,1.6,.12,.02);_nz(x,d,'bandpass',300,80,2,t+.05,1.8,.18,.08)}}
+// a dark drone that rises under the build-up; returns a handle, .end() releases it
+function sfxDrone(G,dur){const x=G.x;if(!x)return {end(){}};const t=x.currentTime,d=G.out;const g=x.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+dur);g.connect(d);
+ const lp=x.createBiquadFilter();lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(110,t);lp.frequency.exponentialRampToValueAtTime(520,t+dur);lp.connect(g);
+ const os=[[41.2,'sawtooth'],[41.9,'sawtooth'],[61.7,'square'],[82.4,'sawtooth']].map(([f,ty],i)=>{const o=x.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.06,t+dur);const og=x.createGain();og.gain.value=i===2?.25:.5;o.connect(og).connect(lp);o.start(t);return o});
+ const s=x.createBufferSource();s.buffer=_noise(x);s.loop=true;const nf=x.createBiquadFilter();nf.type='lowpass';nf.frequency.value=160;const ng=x.createGain();ng.gain.value=.9;s.connect(nf).connect(ng).connect(g);s.start(t);
+ let done=0;return {end(sec){if(done)return;done=1;const e=x.currentTime,r=sec||.12;g.gain.cancelScheduledValues(e);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),e);g.gain.exponentialRampToValueAtTime(.0001,e+r);os.forEach(o=>o.stop(e+r+.05));s.stop(e+r+.05)}}}
+// a low ominous bell + swell under the title card
+function sfxToll(G){const x=G.x;if(!x)return;const t=x.currentTime,d=G.out,f=73.4;
+ [[1,.34,3.2],[2.0,.16,2.6],[2.76,.12,2.2],[5.4,.06,1.4],[8.9,.03,.9]].forEach(([r,p,du])=>_osc(x,d,'sine',f*r,f*r*.995,t,du,p,.006));
+ _osc(x,d,'sine',36.7,36.7,t,3.0,.3,.9);_nz(x,d,'bandpass',180,90,3,t,2.6,.1,1.2)}
+// ---- transformation cutscene: light ----
+// shimmering rising chime + whoosh while the Silk cocoon forms (dur s)
+function sfxShimmer(G,dur){const x=G.x;if(!x)return;const t=x.currentTime,d=G.out;const sc=[0,2,4,7,9];
+ const n=Math.round(dur*9);for(let i=0;i<n;i++){const k=i/n,st=sc[i%5]+12*Math.floor((i%15)/5),f=392*Math.pow(2,(st+k*7)/12);_osc(x,d,'sine',f,f,t+k*dur,.5,.035+.05*k,.01)}
+ _nz(x,d,'bandpass',400,5200,2.5,t,dur+.1,.16,dur*.85);_osc(x,d,'triangle',220,880,t,dur,.05,dur*.8)}
+// bright crystalline burst on the white flash, with a soft sparkle tail
+function sfxCrystal(G){const x=G.x;if(!x)return;const t=x.currentTime,d=G.out;
+ [1046.5,1318.5,1568,2093,2637,3136].forEach((f,i)=>{_osc(x,d,'sine',f,f,t,1.6-i*.15,.13,.003);_osc(x,d,'sine',f*1.005,f*1.005,t,1.2-i*.1,.05,.003)});
+ _nz(x,d,'highpass',3500,7000,.7,t,.5,.22,.002);_osc(x,d,'sine',260,130,t,.8,.18,.004);
+ for(let i=0;i<22;i++){const k=i/22,f=2400+Math.random()*3600;_osc(x,d,'sine',f,f,t+.15+k*k*2.4,.25,.05*(1-k)+.008,.004)}}
+// a thread of Silk snapping: tiny bright tick
+function sfxSnap(G){const x=G.x;if(!x)return;const t=x.currentTime,d=G.out;_nz(x,d,'bandpass',3200,2200,4,t,.035,.16,.001);_osc(x,d,'triangle',1900,700,t,.05,.05,.001)}
