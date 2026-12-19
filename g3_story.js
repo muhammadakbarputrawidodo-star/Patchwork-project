@@ -291,7 +291,7 @@ window.__PW.noCut=v=>{CUTSKIP=v?1:0};
 // Replay: Settings > HOW TO PLAY (outside a battle it opens on a demo of the first battle and returns afterwards).
 // Never opens by itself under automation (navigator.webdriver) or __PW.noCut. Done flag: SAVE.tut=2 (TUTV).
 // Patchy (the Voice's clown puppet) comes from patchy.js: drawPatchy(ctx,x,y,scale,expr,t,opts); a stub is drawn when missing.
-let TUT=null;const TUTV=2,TUTN=16;
+let TUT=null;const TUTV=2,TUTN=20,TUTSN=13;// TUTSN: numbered steps (pages 6..18)
 const TUTS=[
  {k:'ask'},
  {k:'film',big:['TUTORIAL','PATCHWORK COMPANY'],by:1,ex:'idle'},
@@ -303,18 +303,24 @@ const TUTS=[
  {k:'hl',r:'dash',h:'THIS IS THE DASHBOARD',x:['This is where you command your Patches.','Top: the skills each Patch can use this turn.','Bottom: your Patches. Tap a portrait to Defend.'],ex:'point_left',pan:{x:130,y:84,w:940},pat:{x:950,y:714,h:230}},
  {k:'hl',r:'pass',h:'AND THIS IS THE PASSIVE BAR',x:['Tap an icon to read all about that Patch: skills, passive, HP and statuses.','A glowing icon means the passive is working right now.'],ex:'point_left',pan:{x:320,y:110,w:880},pat:{x:200,y:420,h:230}},
  {k:'hl',r:'slot',h:'NOW, THIS IS THE SKILL SLOT',x:['Above each enemy: the skill it will use this turn.','The red arrow shows who it is aiming at.','The gold number is Speed. Faster goes first.'],ex:'point_right',pan:{x:110,y:452,w:980},pat:{x:640,y:430,h:220}},
- {k:'hl',r:'go',h:'CLASH, THEN START',x:['Drag a skill from the Dashboard onto an enemy Skill Slot. That is a CLASH: both sides flip coins and the higher total wins.','Ready? Press START.','Not sure? WIN RATE plans the turn for you.'],ex:'point_right',pan:{x:96,y:70,w:660},pat:{x:880,y:714,h:220}},
- {k:'status',h:'ONE LAST TIP: STATUSES',ex:'think'},
- {k:'end',ex:'wave'},
- {k:'old',i:0},{k:'old',i:1},{k:'old',i:2}];
-const TUTP=[
- {h:'Coins & Clash',q:['bd','Baldric','Whaaaat ho! Fear not the coin, friend. Heads or tails, JUSTICE lands upright!'],
-  b:['Every skill has a Base Power, a Coin Power and one or more coins.','Each coin that lands Heads adds its Coin Power. Tails adds nothing.','Drag your skill onto an enemy skill to Clash. The higher total wins, the loser loses a coin, and both flip again until one side runs out.','The winner strikes with the coins it has left. Enemy skills you leave alone hit you unopposed.','Resolve raises the chance of Heads. Tap a portrait to use Defense instead.']},
- {h:'Statuses',q:['wm','Whisperwyn','Keep the Count up. Then let it tick.'],
-  b:['Potency (left number) is how hard a status bites.','Count (right number) is how many more times it bites. Each bite uses 1 Count; at 0 it is gone.','Hitting a target that already has the status usually adds to both numbers.','Match the status to the foe: Fracture loves slow brutes, Bleed loves busy attackers.']},
- {h:'Identities, Extract & the Hub',q:['ps','Patcheson','Hm hm. At the palace the servants chose my costumes. Here I may choose my own.'],
-  b:['An Identity is a Patch wearing a borrowed style: new skills and a new passive. Equip one under Patches.','Extract weaves new Identities with Silver Thimbles. Duplicates become Character Shards.','Dispense trades Character Shards for Identities you are still missing.','Drive holds the story, side stages and the Farm (EXP and Thimbles). Theater keeps a record of every foe.']}];
-// the trap: where NO runs to (after 1 and 2 escapes), and what Patchy says
+ {k:'hl',r:'go',h:'CLASH, THEN START',x:['Drag a skill from the Dashboard onto an enemy Skill Slot. That is a CLASH.','Ready? Press START.','Not sure? WIN RATE plans the turn for you.'],ex:'point_right',pan:{x:96,y:70,w:660},pat:{x:880,y:714,h:220}},
+ {k:'card',h:'COINS',vis:(x,y)=>tutVisCoins(x,y),ex:()=>tutT()%5>2.9?'cheer':'think',say:'Heads good. Tails... less good.',
+  x:['A skill is a Base number plus one or more coins.','Each coin that lands Heads adds its Coin Power. Tails adds 0.','Heads chance starts at 50%. Resolve moves it up or down.']},
+ {k:'card',h:'CLASH',vis:(x,y)=>tutVisClash(x,y),ex:()=>{const t=tutT()%9;return t>=4&&t<5.2?'cheer':t>=1.8&&t<2.4?'shock':'point_left'},say:'Coin fight! Coin fight!',
+  x:['Both sides flip. The higher total wins the round, and the loser drops a coin.','Repeat until one side has no coins. The winner strikes with what it has left.','Enemy skills you do not Clash hit you for free.']},
+ {k:'card',h:'RESOLVE',vis:(x,y)=>tutVisResolve(x,y),ex:()=>tutResV().pan?'shock':tutResV().tt>=4.2?'sad':'idle',say:'Chin up, pal! Keep it high.',v:'Courage is a number here. Most things are.',
+  x:['Resolve runs from −45 to +45. Heads chance = 50% + Resolve.','Win a Clash or defeat a foe: +10. An ally falls: −10. Dread drains it too.','At −45 a Patch panics and skips its next turn.']},
+ {k:'card',h:'WEAK & RESIST',vis:(x,y)=>tutVisWeak(x,y),ex:'smug',say:'Find the soft spot!',
+  x:['Every skill has a type (Slash, Blunt, Projectile) and an element.','Hit a weakness for more damage. Hit a resistance for less.','Tap an enemy to see what it is weak to.']},
+ {k:'card',h:'STATUSES: TWO NUMBERS',vis:(x,y)=>tutVisStat2(x,y),ex:'think',say:'Two numbers. Easy peasy!',
+  x:['Left is Potency: how hard it bites. Right is Count: how many bites are left.','Each bite uses 1 Count. At 0 the status is gone.','Hitting a target that already has it adds to both numbers.']},
+ {k:'card',h:'THE BIG FOUR',vis:(x,y)=>tutVis4(x,y),ex:'shock',say:'Ouch, ouch, ouch... and ouch.',
+  x:['A bite is fixed damage equal to Potency. Only a Shield can soak it.','Match the status to the foe: Bleed loves busy attackers, Fracture loves slow brutes.']},
+ {k:'card',h:'DEFEND',vis:(x,y)=>tutVisDef(x,y),ex:'point_left',say:'Sometimes the best move is a good duck.',
+  x:['Tap a portrait: that skill slot uses its Patch\'s Defense skill instead.','The Defense Clashes with the first enemy attack aimed at that Patch.']},
+ {k:'card',h:'IDENTITIES & EXTRACT',vis:(x,y)=>tutVisId(x,y),ex:'cheer',say:'Dress-up time!',v:'Generous, the Director calls it. The Director is rarely wrong.',
+  x:['An Identity is a Patch in a borrowed style: new skills, new passive. Swap it under Patches.','Extract weaves new ones. Duplicates become Shards; Dispense trades Shards for the ones you miss.']},
+ {k:'end',ex:'wave'}];
 const TUTNO=[{x:740,y:430},{x:1040,y:610},{x:110,y:84}];
 const TUTASK=[['idle','Hiya, new pal! Got a minute?'],['smug','Nope! Too slow, pal.'],['angry','Quit chasing it! The Voice says you are learning.'],['laugh','See? Even the button agrees!']];
 // ---- open / close / navigate ----
@@ -335,7 +341,7 @@ function tutNext(){if(!TUT)return;const P=TUTS[TUT.p];
  if(P.k==='sigma'&&TNOW-TUT.t<1.4){TUT.t=TNOW-1.4;return}// first tap shows the punchline
  if(P.k==='end'||TUT.p>=TUTN-1){tutClose();return}
  tutGo(TUT.p+1)}
-function tutBack(){if(TUT&&TUT.p>1)tutGo(TUT.p===13?12:TUT.p-1)}
+function tutBack(){if(TUT&&TUT.p>1)tutGo(TUT.p-1)}
 function tutAutoBattle(){if(TUT||(SAVE.tut||0)>=TUTV||TRANS||MODE!=='battle'||phase!=='plan'||turn!==1||result||FARMRUN)return;
  if((typeof navigator!=='undefined'&&navigator.webdriver)||CUTSKIP)return;
  tutOpen(0)}
@@ -418,7 +424,7 @@ function tutDragEnds(){if(phase!=='plan'||!DASH||!DASH.length)return null;const 
 function tutPanel(P,step){const X=P.pan.x,Wd=P.pan.w,tw=Wd-60;c.font=`bold 29px ${FONT}`;const H1=wrap(P.h,tw-120);c.font=`20px Georgia,serif`;const B=P.x.map(l=>wrap(l,tw-24));
  const nb=B.reduce((s,L)=>s+L.length,0),Hd=30+H1.length*34+12+nb*27+(B.length-1)*8+86;const Y=P.pan.y+Hd>712?712-Hd:P.pan.y;
  c.save();c.fillStyle='rgba(28,18,14,.97)';c.strokeStyle='#c8963a';c.lineWidth=3;c.beginPath();c.roundRect(X,Y,Wd,Hd,16);c.fill();c.stroke();
- c.fillStyle='#c8963a';c.font=`bold 15px ${FONT}`;c.textAlign='right';c.fillText('TUTORIAL · '+step+' / 6',X+Wd-24,Y+30);
+ c.fillStyle='#c8963a';c.font=`bold 15px ${FONT}`;c.textAlign='right';c.fillText('TUTORIAL · '+step+' / '+TUTSN,X+Wd-24,Y+30);
  c.fillStyle='#ffd27a';c.font=`bold 29px ${FONT}`;c.textAlign='left';H1.forEach((l,i)=>c.fillText(l,X+30,Y+44+i*34));
  let yy=Y+44+H1.length*34+8;c.font=`20px Georgia,serif`;B.forEach(L=>{c.fillStyle='#e8a030';c.beginPath();c.arc(X+36,yy-7,4.5,0,7);c.fill();c.fillStyle='#f4ead6';L.forEach((l,i)=>c.fillText(l,X+52,yy+i*27));yy+=L.length*27+8});
  c.restore();return{x:X,y:Y,w:Wd,h:Hd}}
@@ -464,74 +470,105 @@ function tutHL(P){const step=TUT.p-5,R0=tutRect(P.r);
  if(P.r==='go')tutDragDemo();
  const pb=tutPanel(P,step);tutPatchy(P.pat.x,P.pat.y,P.pat.h,P.ex);
  tutNav(pb.x+pb.w-370,pb.y+pb.h-68)}
-function tutStatus(P){tutDim(null,.8);const X=200,Y=110,Wd=840,Hd=470;
- c.fillStyle='rgba(28,18,14,.97)';c.strokeStyle='#c8963a';c.lineWidth=3;c.beginPath();c.roundRect(X,Y,Wd,Hd,18);c.fill();c.stroke();
- c.fillStyle='#c8963a';c.font=`bold 15px ${FONT}`;c.textAlign='right';c.fillText('TUTORIAL · 6 / 6',X+Wd-24,Y+32);
- c.fillStyle='#ffd27a';c.font=`bold 32px ${FONT}`;c.textAlign='left';c.fillText(P.h,X+34,Y+56);
- c.fillStyle='#f4ead6';c.font=`20px Georgia,serif`;c.fillText('Every status carries two numbers.',X+34,Y+96);
- if(typeof drawStatusGrid==='function')drawStatusGrid(X+180,Y+130,[['Burn',6,2]],{size:110,cols:1,gx:220});
- c.fillStyle='#ffd27a';c.font=`bold 22px ${FONT}`;c.textAlign='left';c.fillText('LEFT · Potency',X+420,Y+160);c.fillText('RIGHT · Count',X+420,Y+238);
- c.fillStyle='#f4ead6';c.font=`20px Georgia,serif`;c.fillText('How hard it bites.',X+420,Y+188);c.fillText('How many more times it bites.',X+420,Y+266);
- c.fillStyle='#c8b48c';c.font=`italic 19px Georgia,serif`;c.fillText('Tap any fighter to read every status on them.',X+34,Y+340);
- tutPatchy(1110,640,260,P.ex);tutNav(X+Wd-370,Y+Hd-74)}
 function tutEnd(P){tutDim(null,.86);const dt=TNOW-TUT.t;
  c.save();c.globalAlpha=Math.min(1,dt*2);c.fillStyle='#ff6a6a';c.font=`italic 30px Georgia,serif`;c.textAlign='center';c.fillText('The stage is yours. Try not to fall off it.',640,150);
  c.fillStyle='#c84a4a';c.font=`bold 16px ${FONT}`;c.fillText('— THE VOICE',640,184);c.restore();
  tutPatchy(640,560,300,dt>.8?'wave':'cheer');tutBubble(760,240,330,'Break a leg, pal! ...Not literally.',{x:800,tx:700,ty:330});
- if(TUT.demo)btn(500,600,280,66,'DONE ▶',tutClose,{fs:28,fill:'#a8401a',col:'#ffd27a'});
- else btn(640,600,300,66,"LET'S FIGHT ▶",tutClose,{fs:28,fill:'#a8401a',col:'#ffd27a'});
- btn(TUT.demo?800:340,600,TUT.demo?240:260,66,'MORE TIPS',()=>tutGo(13),{fs:24});
+ btn(490,600,300,66,TUT.demo?'DONE ▶':"LET'S FIGHT ▶",tutClose,{fs:28,fill:'#a8401a',col:'#ffd27a'});
  if(TUT.p>1)btn(40,630,140,52,'◀ BACK',tutBack,{fs:20})}
-function tutBul(lines,x,y,w,fs){let yy=y;c.textAlign='left';
- for(const t of lines){c.font=`${fs}px ${FONT}`;const L=wrap(t,w-26);c.fillStyle='#e8a030';c.beginPath();c.arc(x+7,yy-fs*.35,4.5,0,7);c.fill();
-  c.fillStyle='#f4ead6';L.forEach((l,i)=>c.fillText(l,x+24,yy+i*(fs+6)));yy+=L.length*(fs+6)+12}return yy}
-function tutCoinRow(x,y,faces,sz){faces.forEach((f,i)=>{const im=f==='H'?IMG.cH:f==='T'?IMG.cT:IMG.cB;if(im)c.drawImage(im,x+i*(sz+6),y,sz,sz)})}
-function tutArt0(X,Y){// a single clash, worked out
- const side=(y,lab,col,nm,B,C,faces)=>{c.fillStyle='rgba(12,6,4,.7)';c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.roundRect(X,y,470,128,12);c.fill();c.stroke();
-  c.fillStyle=col;c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText(lab,X+16,y+26);c.fillStyle='#f4ead6';c.font=`bold 20px ${FONT}`;c.fillText(nm,X+16,y+52);
-  c.fillStyle='#c8b48c';c.font=`15px ${FONT}`;c.fillText('Base '+B+'  ·  Coin +'+C+'  ·  '+faces.length+' coins',X+16,y+76);
-  tutCoinRow(X+16,y+86,faces,34);const h=faces.filter(f=>f==='H').length,tot=B+C*h;
-  c.fillStyle='#c8b48c';c.font=`16px ${FONT}`;c.textAlign='right';c.fillText(B+(h?' + '+C+' × '+h:'')+' =',X+392,y+112);
-  c.fillStyle=col;c.font=`bold 46px ${FONT}`;c.fillText(tot,X+456,y+114);return tot};
- const a=side(Y,'YOUR SKILL','#ffd27a','Shoulder Check',3,3,['H','H']);
- c.fillStyle='#e04040';c.font=`bold 30px ${FONT}`;c.textAlign='center';c.fillText('VS',X+235,Y+164);
- const b=side(Y+184,'ENEMY SKILL','#ff8a6a','Quay Rat · Pipe Swing',4,2,['H','T']);
- c.fillStyle='#8af0a0';c.font=`bold 19px ${FONT}`;c.textAlign='left';c.fillText(a+' beats '+b+': the enemy loses a coin.',X,Y+352);
- c.fillStyle='#c8b48c';c.font=`16px ${FONT}`;c.fillText('Flip again until one side has no coins left.',X,Y+378);
- tutCoinRow(X+330,Y+330,['H','B'],32)}
-function tutArt1(X,Y){// the four main statuses with Potency / Count
- const SR=[['Burn',6,2,'Burns at the end of every turn.'],['Bleed',4,3,'Bleeds each time the bearer attacks with a coin.'],['Fracture',8,2,'Cracks each time the bearer is hit by a coin.'],['Dread',5,2,'Drains Resolve when hit. At −45 Resolve it hurts instead.']];
- SR.forEach(([k,p,n,d],i)=>{const y=Y+i*94;c.fillStyle='rgba(12,6,4,.7)';c.strokeStyle=(ST[k]&&ST[k].col)||'#c8963a';c.lineWidth=2;c.beginPath();c.roundRect(X,y,470,84,12);c.fill();c.stroke();
-  if(typeof drawStatusGrid==='function')drawStatusGrid(X+12,y+10,[[k,p,n]],{size:56,cols:1,gx:110});
-  c.fillStyle=(ST[k]&&ST[k].col)||'#f4ead6';c.font=`bold 22px ${FONT}`;c.textAlign='left';c.fillText(k,X+130,y+32);
-  c.fillStyle='#e8dcc6';c.font=`16px ${FONT}`;wrap(d,320).slice(0,2).forEach((l,j)=>c.fillText(l,X+130,y+56+j*20))})}
-function tutArt2(X,Y){// identity cards + hub tabs
- ['bd','ps','wm'].forEach((k,i)=>{const im=idCardImg(k);c.save();c.translate(X+30+i*148,Y+(i===1?0:14));c.rotate((i-1)*.05);c.drawImage(im,0,0,124,195);c.restore()});
- c.fillStyle='#c8b48c';c.font=`italic 16px Georgia,serif`;c.textAlign='center';c.fillText('One Patch, many costumes. The person underneath stays the same.',X+235,Y+234);
- const T=[['window','Window'],['sinners','Patches'],['drive','Drive'],['theater','Theater'],['extract','Extract'],['dispense','Dispense']];
- T.forEach(([k,l],i)=>{const x=X+(i%3)*160,y=Y+256+Math.floor(i/3)*70;c.fillStyle='#3a2418';c.strokeStyle='#6a4a2a';c.lineWidth=1.5;c.beginPath();c.roundRect(x,y,150,60,6);c.fill();c.stroke();
-  navIcon(k,x+34,y+30,'#ffe0a0');c.fillStyle='#f4ead6';c.font=`bold 18px ${FONT}`;c.textAlign='left';c.fillText(l,x+64,y+37)})}
-function tutOld(i){const P=TUTP[i],k=Math.min(1,(TNOW-TUT.t)*5);
- c.fillStyle='rgba(6,3,2,.84)';c.fillRect(0,0,1280,720);
- c.save();c.globalAlpha=k;c.translate(0,(1-k)*16);
- const X=90,Y=34,Wd=1100,Hd=652;c.fillStyle='rgba(28,18,14,.97)';c.strokeStyle='#c8963a';c.lineWidth=3;c.beginPath();c.roundRect(X,Y,Wd,Hd,18);c.fill();c.stroke();
- c.fillStyle='#ffd27a';c.font=`bold 16px ${FONT}`;c.textAlign='left';c.fillText('MORE TIPS  ·  '+(i+1)+' / 3',X+34,Y+40);
- c.fillStyle='#f4ead6';c.font=`bold 38px ${FONT}`;c.fillText(P.h,X+34,Y+84);c.fillStyle='#4a2e1c';c.fillRect(X+34,Y+100,Wd-68,2);
- [tutArt0,tutArt1,tutArt2][i](X+34,Y+124);
- tutBul(P.b,X+550,Y+144,Wd-584,19);
- const [sk,sn,sq]=P.q,qy=Y+470;c.fillStyle='rgba(12,6,4,.75)';c.strokeStyle='#6a4a2a';c.lineWidth=1.5;c.beginPath();c.roundRect(X+550,qy,Wd-584,86,12);c.fill();c.stroke();
- const im=vnPortrait(sk);c.save();c.beginPath();c.roundRect(X+558,qy+8,70,70,10);c.clip();c.fillStyle='#2a1a12';c.fillRect(X+558,qy+8,70,70);c.drawImage(im,X+558-62,qy+8-14,194,264);c.restore();
- c.fillStyle='#ffd27a';c.font=`bold 15px ${FONT}`;c.textAlign='left';c.fillText(sn,X+642,qy+26);c.fillStyle='#f4ead6';c.font=`italic 17px Georgia,serif`;wrap(sq,Wd-584-110).slice(0,3).forEach((l,j)=>c.fillText(l,X+642,qy+48+j*21));
+// ---- lesson cards (main flow, after the battle walkthrough): one topic each, a big moving picture, max 3 short lines ----
+// Every rule here is checked against g3_core.js / g3_data.js / docs/status_reference.md (Dec 2026).
+function tutT(){return TNOW-TUT.t}
+function tutCoin(x,y,sz,face,spin){const im=face==='H'?IMG.cH:face==='T'?IMG.cT:face==='B'?IMG.cB:IMG.cH;if(!im)return;
+ c.save();c.translate(x,y);if(spin!=null)c.scale(Math.max(.08,Math.abs(Math.cos(spin*Math.PI*6))),1);c.drawImage(spin!=null&&Math.cos(spin*Math.PI*6)<0?IMG.cT:im,-sz/2,-sz/2,sz,sz);c.restore()}
+function tutTxt(t,x,y,fs,col,al,o){c.save();c.font=`${o&&o.n?'':'bold '}${fs}px ${o&&o.g?'Georgia,serif':FONT}`;c.textAlign=al||'center';if(o&&o.st){c.lineWidth=fs/6;c.strokeStyle='#120806';c.lineJoin='round';c.strokeText(t,x,y)}c.fillStyle=col;c.fillText(t,x,y);c.restore()}
+function tutPop(t,x,y,fs,col,age){const k=Math.min(1,age*5),s=age<0?0:.6+.4*k+(age<.3?Math.sin(age*10)*.15:0);if(age<0)return;c.save();c.translate(x,y);c.scale(s,s);tutTxt(t,0,0,fs,col,'center',{st:1});c.restore()}
+// COINS: Shoulder Check (Base 3, Coin +3, 2 coins); flips H,H = 9 then H,T = 6, on loop
+function tutVisCoins(X,Y){const tt=tutT(),L=5,n=Math.floor(tt/L)%2,s=tt%L,faces=n?['H','T']:['H','H'];
+ const ic=ICONSALL.shoulder_check;if(ic)c.drawImage(ic,X+20,Y+20,120,120);
+ tutTxt('Shoulder Check',X+80,Y+170,22,'#f4ead6');tutTxt('Base 3 · Coin +3 · 2 coins',X+80,Y+198,17,'#c8b48c','center',{n:1});
+ c.fillStyle='rgba(12,6,4,.7)';c.strokeStyle='#c8963a';c.lineWidth=2;c.beginPath();c.roundRect(X+200,Y+40,110,110,14);c.fill();c.stroke();
+ tutTxt('BASE',X+255,Y+68,16,'#c8963a');tutTxt('3',X+255,Y+130,56,'#f4ead6','center',{st:1});
+ let tot=3;faces.forEach((f,i)=>{const x=X+390+i*150,t0=.5+i*1.1,landed=s>t0+.8;tutTxt('+',x-75,Y+112,40,'#c8b48c');
+  if(s<t0)tutCoin(x,Y+95,96,'H');else if(!landed)tutCoin(x,Y+95-Math.sin((s-t0)/.8*Math.PI)*40,96,'H',(s-t0)/.8);else{tutCoin(x,Y+95,96,f);tot+=f==='H'?3:0;
+   tutPop(f==='H'?'+3':'+0',x,Y+190,34,f==='H'?'#ffd27a':'#9a8a7a',s-t0-.8);tutTxt(f==='H'?'HEADS':'TAILS',x,Y+225,16,f==='H'?'#ffd27a':'#9a8a7a')}});
+ tutTxt('=',X+700,Y+112,48,'#c8b48c');if(s>2.9)tutPop(''+tot,X+800,Y+128,92,'#ffe070',s-2.9);else tutTxt('?',X+800,Y+128,80,'#5a4030')}
+// CLASH: Shoulder Check (3 / +3, 2 coins) vs Pipe Down (3 / +2, 1 coin); two rounds, then the strike
+function tutVisClash(X,Y){const tt=tutT()%9;
+ const ic=ICONSALL.shoulder_check;if(ic)c.drawImage(ic,X+40,Y+30,96,96);const ei=typeof eIcon==='function'&&SK.e_pipe_down?eIcon('e_pipe_down'):null;if(ei)c.drawImage(ei,X+764,Y+30,96,96);
+ tutTxt('YOU · Shoulder Check',X+88,Y+152,18,'#ffd27a');tutTxt('ENEMY · Pipe Down',X+812,Y+152,18,'#ff8a6a');
+ // coin states per time
+ const r1=tt>=.6,r1d=tt>=1.8,r2=tt>=2.4,r2d=tt>=3.6,win=tt>=4.0,str=tt>=5.2;
+ const my=[r1?(r1d?'B':'T'):'H',r1?(r2?(str?'H':'H'):'T'):'H'],en=[r1?(r2?(r2d?'B':'T'):'H'):'H'];
+ my.forEach((f,i)=>tutCoin(X+56+i*64,Y+196,52,f,(tt>=.6&&tt<1.0&&i<2)||(tt>=2.4&&tt<2.8&&i===1)||(tt>=5.2&&tt<5.6&&i===1)?((tt*1.2)%1):null));
+ en.forEach((f,i)=>tutCoin(X+812,Y+196,52,f,(tt>=.6&&tt<1.0)||(tt>=2.4&&tt<2.8)?((tt*1.2)%1):null));
+ let a='',b='',cap='Both sides flip their coins...';
+ if(tt>=1.0&&tt<2.4){a='3';b='5';cap=tt>=1.8?'Round 1: 3 vs 5. You drop a coin.':'Round 1: 3 vs 5'}
+ if(tt>=2.8&&tt<4.0){a='6';b='3';cap=tt>=3.6?'Round 2: 6 vs 3. They drop their last coin!':'Round 2: 6 vs 3'}
+ if(win&&!str){cap='You win the Clash, and Resolve +10.'}
+ if(str){cap='Strike with the coins you have left!'}
+ if(a){tutTxt(a,X+330,Y+128,84,+a>+b?'#ffe070':'#a09080','center',{st:1});tutTxt('VS',X+450,Y+118,34,'#ff9a50','center',{st:1});tutTxt(b,X+570,Y+128,84,+b>+a?'#ffe070':'#a09080','center',{st:1})}
+ if(win&&!str)tutPop('CLASH WIN!',X+450,Y+120,60,'#ffe070',tt-4.0);
+ if(str){const k=Math.min(1,(tt-5.2)/.5);c.save();c.strokeStyle='#ffd27a';c.lineWidth=6;c.beginPath();c.moveTo(X+180,Y+90);c.lineTo(X+180+(560)*k,Y+90);c.stroke();c.restore();if(tt>=5.8)tutPop('HIT!',X+812,Y+100,52,'#ffffff',tt-5.8)}
+ tutTxt(cap,X+450,Y+250,24,win?'#8af0a0':'#f4ead6')}
+// RESOLVE: a bar from −45 to +45; Heads chance = 50% + Resolve (5%..95%)
+const TUTRES=[[0,0,'Start of the battle: 0'],[1.4,10,'Win a Clash: +10'],[2.8,20,'Defeat a foe: +10'],[4.2,10,'An ally falls: −10'],[5.6,-45,'Dread hits drain it down to −45...'],[7.0,-45,'PANIC! This Patch skips its next turn.']];
+function tutResV(){const tt=tutT()%10;let v=0,cap=TUTRES[0][2],pan=0;for(let i=0;i<TUTRES.length;i++){const [t0,val,cp]=TUTRES[i];if(tt>=t0){const pv=i?TUTRES[i-1][1]:0,k=Math.min(1,(tt-t0)/.5);v=pv+(val-pv)*k;cap=cp;pan=i===5}}return{v,cap,pan,tt}}
+function tutVisResolve(X,Y){const {v,cap,pan,tt}=tutResV(),x0=X+90,x1=X+810,bx=v2=>x0+(v2+45)/90*(x1-x0),by=Y+110;
+ const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#7a2ab0');g.addColorStop(.5,'#3a2a3a');g.addColorStop(1,'#2a7ae8');c.fillStyle=g;c.strokeStyle='#c8963a';c.lineWidth=2.5;c.beginPath();c.roundRect(x0,by,x1-x0,30,15);c.fill();c.stroke();
+ [-45,0,45].forEach(q=>tutTxt((q>0?'+':q<0?'−':'')+Math.abs(q),bx(q),by+62,20,'#c8b48c'));
+ const mx=bx(v);c.save();c.shadowColor=pan?'#ff5050':'#8ab8ff';c.shadowBlur=18;c.fillStyle=pan?'#ff5050':'#f4ead6';c.beginPath();c.moveTo(mx,by-6);c.lineTo(mx-14,by-30);c.lineTo(mx+14,by-30);c.closePath();c.fill();c.restore();
+ const r=Math.round(v);tutTxt('Resolve '+(r>0?'+':r<0?'−':'')+Math.abs(r),mx,by-40,24,pan?'#ff6a6a':'#bcd4ff','center',{st:1});
+ const hp=Math.max(5,Math.min(95,50+r));tutTxt('Heads chance: '+hp+'%',X+450,Y+222,34,'#ffd27a','center',{st:1});
+ if(pan&&Math.floor(tt*3)%2===0)tutTxt('PANIC',X+450,Y+30,40,'#ff5050','center',{st:1});
+ tutTxt(cap,X+450,Y+268,24,pan?'#ff8a7a':'#f4ead6')}
+// WEAK / RESIST: Quay Rat Rowdy (weak Slash ×1.5 and Water ×1.3, resists Earth ×0.7)
+function tutVisWeak(X,Y){const tt=tutT()%6,im=IMG.por_E_rowdy;c.fillStyle='#120a08';c.fillRect(X+20,Y+20,150,150);if(im)c.drawImage(im,X+20,Y+20,150,150);c.strokeStyle='#a8401a';c.lineWidth=4;c.strokeRect(X+20,Y+20,150,150);
+ tutTxt('Quay Rat Rowdy',X+95,Y+200,19,'#f4ead6');
+ const chip=(x,y,el,lab,m,col)=>{c.fillStyle='rgba(12,6,4,.75)';c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.roundRect(x,y,300,52,12);c.fill();c.stroke();
+  if(el&&typeof plateFor==='function')c.drawImage(plateFor(el),x+4,y+1,50,50);tutTxt(lab,x+(el?62:18),y+34,21,'#f4ead6','left');tutTxt(m,x+284,y+35,24,col,'right')};
+ tutTxt('WEAK TO',X+200,Y+34,16,'#8af0a0','left');chip(X+200,Y+42,null,'Slash','×1.5','#8af0a0');chip(X+200,Y+100,'air','Water','×1.3','#8af0a0');
+ tutTxt('RESISTS',X+200,Y+180,16,'#ff9a7a','left');chip(X+200,Y+188,'tanah','Earth','×0.7','#ff9a7a');
+ const weak=tt<3,s=tt%3;tutTxt(weak?'A Slash hit':'An Earth hit',X+700,Y+60,24,'#f4ead6');tutTxt('10',X+640,Y+150,60,'#c8b48c','center',{st:1});tutTxt('→',X+700,Y+145,40,'#c8b48c');
+ if(s>.6)tutPop(weak?'15!':'7',X+770,Y+150,weak?84:52,weak?'#ffe070':'#9a8a7a',s-.6);tutTxt(weak?'more damage':'less damage',X+700,Y+220,20,weak?'#8af0a0':'#ff9a7a')}
+// STATUSES (two numbers): Burn 6 | 2
+function tutVisStat2(X,Y){if(typeof drawStatusGrid==='function')drawStatusGrid(X+150,Y+30,[['Burn',6,2]],{size:120,cols:1,gx:240});
+ const pu=.5+.5*Math.sin(TNOW*4);c.save();c.strokeStyle=`rgba(255,210,122,${.5+pu*.5})`;c.lineWidth=3;c.beginPath();c.moveTo(X+200,Y+170);c.lineTo(X+330,Y+226);c.moveTo(X+330,Y+170);c.lineTo(X+520,Y+120);c.stroke();c.restore();
+ tutTxt('POTENCY · how hard it bites',X+340,Y+240,22,'#ffd27a','left');tutTxt('COUNT · how many more bites',X+530,Y+110,22,'#ffd27a','left')}
+// THE BIG FOUR
+const TUT4=[['Burn','Bites at the end of every turn.'],['Bleed','Bites each time its bearer attacks with a coin.'],['Fracture','Bites each time its bearer is hit by a coin.'],['Dread','Drains Resolve when hit. At −45 it bites instead.']];
+function tutVis4(X,Y){TUT4.forEach(([k,d],i)=>{const x=X+(i%2)*450,y=Y+(i>>1)*130,hot=Math.floor(tutT()/1.2)%4===i;
+ c.fillStyle=hot?'rgba(60,30,16,.85)':'rgba(12,6,4,.7)';c.strokeStyle=(ST[k]&&ST[k].col)||'#c8963a';c.lineWidth=hot?4:2;c.beginPath();c.roundRect(x,y,436,118,14);c.fill();c.stroke();
+ if(typeof statusIcon==='function'){const s=hot?84+Math.sin(TNOW*8)*4:80;c.drawImage(statusIcon(k,84),x+18+(84-s)/2,y+17+(84-s)/2,s,s)}
+ tutTxt(k,x+120,y+44,26,(ST[k]&&ST[k].col)||'#f4ead6','left');c.save();c.font=`18px Georgia,serif`;c.fillStyle='#e8dcc6';c.textAlign='left';wrap(d,300).slice(0,2).forEach((l,j)=>c.fillText(l,x+120,y+74+j*24));c.restore()})}
+// DEFEND: tap a portrait, the slot uses that Patch's Defense skill
+const TUTDEF=[['bd','Baldric','GUARD','#bfeaf6',['Win: the attack is blocked.','Lose: gain a Shield.']],['ps','Patcheson','COUNTER','#ffb070',['Win: hit the attacker back.']],['wm','Whisperwyn','EVADE','#e0d0ff',['Win: dodge it completely.','Poise +1, Resolve +5.']]];
+function tutVisDef(X,Y){const hot=Math.floor(tutT()/1.6)%3;TUTDEF.forEach(([k,n,ty,col,ls],i)=>{const x=X+150+i*300,y=Y+70,on=i===hot;
+ if(typeof portrait==='function'&&typeof hexPath==='function'){const P=hexPath(x,y,52);c.save();c.fillStyle='#1a0e0c';c.fill(P);c.clip(P);if(IMG['por_'+k])c.drawImage(IMG['por_'+k],x-52,y-52,104,104);c.restore();c.save();c.strokeStyle=on?col:'#e8642a';c.lineWidth=on?6:4;if(on){c.shadowColor=col;c.shadowBlur=20}c.stroke(P);c.restore()}
+ if(on){const k2=(tutT()%1.6)/1.6;c.save();c.globalAlpha=1-k2;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(x+30,y+30,10+k2*30,0,7);c.stroke();c.restore();c.fillStyle='#fff';c.strokeStyle='#141010';c.lineWidth=3;c.beginPath();c.arc(x+34,y+36,13,0,7);c.fill();c.stroke()}
+ tutTxt(n,x,y+82,20,'#f4ead6');tutTxt(ty,x,y+110,24,col);ls.forEach((l,j)=>tutTxt(l,x,y+142+j*24,17,on?'#f4ead6':'#b8a890','center',{n:1,g:1}))})}
+// IDENTITIES & EXTRACT
+function tutVisId(X,Y){['bd','ps','wm'].forEach((k,i)=>{const im=idCardImg(k);c.save();c.translate(X+40+i*120,Y+10+(i===1?0:12)+Math.sin(TNOW*2+i)*4);c.rotate((i-1)*.06);c.drawImage(im,0,0,124,195);c.restore()});
+ const L=[['1 Weave','120 Silver Thimbles'],['At least 2★','every 10 Weaves'],['A 3★ guaranteed','within 30 Weaves']];
+ L.forEach(([a,b],i)=>{const y=Y+20+i*72;c.fillStyle='rgba(12,6,4,.75)';c.strokeStyle='#c8963a';c.lineWidth=2;c.beginPath();c.roundRect(X+470,y,420,60,12);c.fill();c.stroke();tutTxt(a,X+490,y+38,23,'#ffd27a','left');tutTxt(b,X+874,y+38,20,'#f4ead6','right',{n:1})})}
+function tutCard(P){tutDim(null,.88);const X=50,Y=34,Wd=960,Hd=652,tt=tutT();
+ c.save();c.globalAlpha=Math.min(1,tt*5);
+ c.fillStyle='rgba(28,18,14,.97)';c.strokeStyle='#c8963a';c.lineWidth=3;c.beginPath();c.roundRect(X,Y,Wd,Hd,18);c.fill();c.stroke();
+ c.fillStyle='#c8963a';c.font=`bold 16px ${FONT}`;c.textAlign='right';c.fillText('TUTORIAL · '+(TUT.p-5)+' / '+TUTSN,X+Wd-26,Y+34);
+ c.fillStyle='#ffd27a';c.font=`bold 36px ${FONT}`;c.textAlign='left';c.fillText(P.h,X+30,Y+56);c.fillStyle='#4a2e1c';c.fillRect(X+30,Y+72,Wd-60,2);
+ P.vis(X+30,Y+86);
+ let yy=Y+392;c.font=`21px Georgia,serif`;P.x.forEach(t=>{const L=wrap(t,Wd-110);c.fillStyle='#e8a030';c.beginPath();c.arc(X+40,yy-7,5,0,7);c.fill();c.fillStyle='#f4ead6';c.textAlign='left';L.forEach((l,i)=>c.fillText(l,X+58,yy+i*28));yy+=L.length*28+10});
+ if(P.v){c.fillStyle='#ff6a6a';c.font=`italic 19px Georgia,serif`;c.textAlign='left';wrap(P.v,520).slice(0,2).forEach((l,i)=>c.fillText(l,X+30,Y+Hd-62+i*24));const vl=wrap(P.v,520).length;c.fillStyle='#c84a4a';c.font=`bold 15px ${FONT}`;c.fillText('— THE VOICE',X+30,Y+Hd-62+vl*24)}
  c.restore();
- for(let j=0;j<3;j++){c.fillStyle=j===i?'#ffd27a':'#5a4030';c.beginPath();c.arc(640+(j-1)*26,Y+Hd-36,j===i?7:5,0,7);c.fill()}
- btn(X+34,Y+Hd-64,170,52,'◀ BACK',tutBack,{fs:20});
- btn(X+Wd-244,Y+Hd-64,210,52,i<2?'NEXT ▶':'GOT IT ▶',tutNext,{fs:22,fill:'#a8401a',col:'#ffd27a'})}
+ const ex=typeof P.ex==='function'?P.ex():P.ex;tutPatchy(1148,694,290,ex);
+ if(P.say)tutBubble(1018,250,252,P.say,{x:1110,tx:1140,ty:410});
+ tutNav(X+Wd-376,Y+Hd-70)}
 function drawTut(){if(!TUT)return;c.setTransform(R,0,0,R,0,0);const P=TUTS[TUT.p];
  if(P.k!=='ask'&&P.k!=='end')BTNS.push({x:0,y:0,w:1280,h:720,fn:tutNext});// tap anywhere: next
  else BTNS.push({x:0,y:0,w:1280,h:720,fn:()=>{}});// swallow taps
  c.save();
  if(P.k==='ask')tutAsk();else if(P.k==='film')tutFilm(P);else if(P.k==='welcome')tutWelcome(P);else if(P.k==='sigma')tutSigma();
- else if(P.k==='hl')tutHL(P);else if(P.k==='status')tutStatus(P);else if(P.k==='end')tutEnd(P);else tutOld(P.i);
+ else if(P.k==='hl')tutHL(P);else if(P.k==='card')tutCard(P);else if(P.k==='end')tutEnd(P);
  c.restore();
  if(TUT.rep&&P.k!=='end')btn(1130,12,130,50,'SKIP ×',tutClose,{fs:20})}
 window.__PW.tut=p=>{if(p==null||p<0){TUT=null;return}tutOpen(p)};window.__PW.tutPage=()=>TUT?TUT.p:-1;window.__PW.tutNo=()=>{if(!TUT)return;const r=tutNoRect();tutPtr({x:r.x+r.w/2,y:r.y+r.h/2},1);return TUT.no};
