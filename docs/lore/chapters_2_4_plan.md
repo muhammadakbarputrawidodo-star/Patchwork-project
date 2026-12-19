@@ -59,6 +59,21 @@ Tragedi Limbus bukan sekadar kematian, tapi saat seseorang harus terus hidup set
 | 4 · Whisperwyn | **Lissome**, adiknya | Untuk pertama kali memilih sendiri: berdiri di depan Tether yang diarahkan ibu mereka ke Whisperwyn | Satu-satunya orang yang tahu rasanya dikosongkan seperti dia | Pilihan bebas pertama Lissome adalah mati |
 | 4 · Whisperwyn | **Concordia Wyn**, ibunya (tidak mati, lebih buruk) | Dilebur menjadi lilin oleh The Waxwork Choir dan dinyalakan di meja makan keluarga | Kesempatan untuk tahu apakah ibunya pernah benar-benar mencintainya | Ibu yang tidak pernah membiarkan anaknya pergi kini tidak bisa pergi selamanya |
 
+## Trauma di perjalanan
+
+Anggota Patchwork Company disebut **Patches**: potongan kain sobek dari kota-kota berbeda yang dijahit menjadi satu. Setiap kali Bobbin menuju chapter milik seorang Patch, Patch itu mulai menunjukkan trauma sejak di perjalanan, sebelum kota itu terlihat. Seperti di Limbus, pemain merasakan sesuatu yang salah jauh sebelum tahu apa penyebabnya. Gejalanya juga menjadi foreshadowing yang adil.
+
+| Patch | Tujuan | Gejala di perjalanan | Reaksi tim |
+| --- | --- | --- | --- |
+| Baldric | Pentaris | Tidur memakai zirah lengkap. Terbangun berteriak menyebut nama yang tidak ia ingat. Terus menyuruh Bobbin ngebut: “We must not be late.” Lelucon dan ballad-nya makin keras dan makin sering, lalu ia membeku saat mendengar lonceng gereja dari kejauhan. | Patcheson ikut melawak supaya Baldric tidak melawak sendirian. Whisperwyn diam-diam tidur di kursi dekat Baldric. |
+| Patcheson | Tetrarch | Berhenti makan. Terus membetulkan letak mahkotanya. Menjadi sangat sopan dan formal, seperti di istana. Tertawa tanpa sebab lalu berhenti mendadak. Tersentak setiap kali ada yang bertepuk tangan atau tertawa. Bermimpi jatuh. | Baldric sengaja melontarkan lelucon jelek supaya Patcheson tertawa sungguhan. Tidak berhasil. |
+| Whisperwyn | Hexalune | Makin pendiam dan makin sering berbohong. Mengatur semua orang lebih keras dari biasanya. Melukis ulang air mata di wajahnya berkali-kali. Hidungnya berdarah setiap kali melihat terlalu banyak String. Mata spiralnya menyala sendiri di luar battle. | Patcheson mulai menolak perintahnya, dan itu menanam benih Collapse di Chapter 4. |
+| Penjaga Lentera | Protheon (arc berikutnya) | Menatap papan registri di setiap stasiun. Mencoba mengucapkan namanya sendiri, tapi suaranya hilang setiap kali. Bayangannya makin terlambat mengikuti gerakannya. | Tim mulai menyadari bahwa mereka tidak pernah tahu namanya. |
+| Bulu Kuning | Tritessa (arc berikutnya) | Mulai rontok bulu. Bersembunyi di bawah kursi. Panik mencium bau bunga dan rumah kaca. Burung-burung berhenti mengikutinya. | Bobbin menolak membuka jendela sepanjang jalan. |
+| Sosok Berpayung | Deuterna (arc berikutnya) | Berhenti menulis. Insomnianya makin parah. Membuka payung di dalam van. Mendengar suara air yang tidak ada. Membolak-balik halaman buku catatan yang kosong. | Penjaga Lentera duduk di sebelahnya sepanjang malam tanpa bicara. |
+
+Pola untuk Patch 7–12 nanti sama: setiap Patch punya gejala sendiri yang mengarah ke luka di kota asalnya.
+
 ## Hal spesial dan kelemahan fatal
 
 Seperti The Sign milik Sinclair atau darah Bloodfiend Don Quixote, setiap contractor menyimpan satu kemampuan yang membuatnya istimewa, sekaligus satu kelemahan yang bisa menghancurkannya. Kemampuan itu terungkap di chapter mereka masing-masing, dan kelemahannya menjadi taruhan untuk chapter-chapter berikutnya.
@@ -95,7 +110,7 @@ Baldric pulang ke kota yang menyanyikan pahlawannya setiap tahun, lalu tahu bahw
 4. **Revelation.** Galen yang asli masih hidup, tua dan rapuh. Ia tidak sekadar terlambat. Communion membayarnya untuk menunggu sampai lonceng terakhir, karena desa yang terbakar habis menghasilkan keyakinan yang jauh lebih kuat daripada desa yang selamat. Galen setuju demi obat untuk putrinya, yang tetap meninggal musim itu. Ia menyelamatkan satu anak agar lagu punya pahlawan, lalu mengikatkan separuh String-nya ke anak itu sebagai penebusan, asal The Borrowed Gold.
 5. **Collapse.** Tamsin muncul sebagai Halo Seeker, Base Hollow Cahaya yang tidak bisa disembuhkan, masih menggumamkan nama-nama warga Hearthmere. Baldric menyerbu duluan seperti biasa, dan kali ini datang tepat waktu: untuk menghabisinya. Ia tidak bercanda sepanjang sisa chapter.
 6. **Resolution.** Melawan legenda Galen, tim hampir tumbang. Galen tua berkata, “Spend it. It was always yours.” Baldric memakai The Borrowed Gold untuk melindungi semua orang, dan sisa hidup Galen terbakar habis di belakangnya. Baldric lalu menyanyikan bait yang hilang, berisi daftar nama dari Tamsin, sampai kota berhenti percaya pada lagu lama.
-7. **Aftermath.** Dua makam baru di bukit Hearthmere. Si penjaga lentera, yang ikut sejak awal chapter, ternyata menyimpan kenangan para korban di lenteranya, termasuk satu kenangan Tamsin kecil yang tertawa. Baldric kembali bercanda di van, tapi sekarang ia tahu kapan harus diam. Benang pinjamannya tinggal separuh.
+7. **Aftermath.** Dua makam baru di bukit Hearthmere. Si penjaga lentera, yang ikut sejak awal chapter dan dirinya sendiri tidak punya nama, menjadi orang pertama yang sadar bahwa ballad Pentaris telah menghapus nama-nama korban. Ia menulis nama Tamsin di salah satu plakat kosong di sabuknya. Baldric kembali bercanda di van, tapi sekarang ia tahu kapan harus diam. Benang pinjamannya tinggal separuh.
 
 ### Boss: The Hero Who Came
 
@@ -199,7 +214,7 @@ Seperti Golden Bough di Limbus, pengumpulan Silk adalah kerangka perjalanan. Isi
 | Halim | Silk berdenyut bersamanya; ia sekilas melihat layar kamera dan lorong gelap (“night shifts”) | Ia mengenali bulu kuning si pelamar, tapi tidak tahu dari mana | Ia melihat panggung kosong bertirai merah, panggung Sang Dalang, dan untuk pertama kali tidak takut |
 | The Voice | Mengakui bahwa Director “memilih” Halim | Memperingatkan tim untuk tidak menyentuh The Keel (Aturan The Lead no. 4) | Bicara langsung ke Whisperwyn dan tidak terdengar seperti orang asing baginya |
 | Misteri yang ditutup | Siapa pahlawan Baldric | Kenapa menteri memakaikan mahkota pada badut | Kenapa Whisperwyn bisa melihat String |
-| Misteri yang dibuka | Apa yang tersimpan di lentera pelamar pertama | Kenapa ada makhluk tanpa String selain Halim | Siapa yang membeli perasaan Whisperwyn kecil (petunjuk ke Director) |
+| Misteri yang dibuka | Siapa nama asli si penjaga lentera | Kenapa ada makhluk tanpa String selain Halim | Siapa yang membeli perasaan Whisperwyn kecil (petunjuk ke Director) |
 | The Lead | Tidak muncul | Seseorang merasa “diperhatikan tiga hari”: The Observer lewat | Tidak muncul; sindikat menahan diri karena takut |
 
 **Pola tim yang berubah:** Chapter 1 menyatukan trio. Ketiga pelamar bergabung bersama di awal Chapter 2, sehingga kalimat The Voice di akhir Chapter 1, “And soon, all six”, langsung terbayar. Tim akan terus bertambah bertahap sampai 12 contractor, seperti 12 Sinner di Limbus. Contractor ke-7 sampai ke-12 sengaja belum dirancang.
