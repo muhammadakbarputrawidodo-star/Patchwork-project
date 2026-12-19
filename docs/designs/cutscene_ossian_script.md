@@ -46,8 +46,8 @@ Baris 8 hanya menyinggung kursi Row A Seat 13 tanpa menyebut nama. Suara-suara d
 
 ## Integration notes (for later, not done)
 - The cutscene draws on its own overlay canvas over `#game` (the game code sits inside one block, so `MODE`/`MC` are not reachable from outside). The game underneath keeps running; call it between the phase-1 fight and the phase-2 fight and start phase 2 in `onDone`.
-- Not yet in `build_g3.py`. When it is added, put `cutscene_ossian.js` after the libs (it needs `npcOssian`, `npcOssianHollow`, `vnPortrait`, `bgCanvas`).
-- Battle music keeps playing under it; the owner can decide whether phase 2 should start with silence.
+- In `build_g3.py` as its own script after the game code.
+- Battle music is muted during the cutscene (`window.CUT_MUTE`, owner decision) and the boss track restarts for Phase 2.
 
 ## Ossian fight rework (owner decisions, IMPLEMENTED)
 Implemented in the engine (stage `boss`, `BTL.boss` in `g3_enemies.js`):
@@ -71,7 +71,7 @@ Original notes:
 - **Ossian fights alone**: no other enemies in either phase.
 - **Order of play:** team select → **boss intro** (`bossintro.js`, `playBossIntro(BOSS_INTRO.ossian, …)`, ~4 s, plays once) → Phase 1 → **transformation cutscene** (`playOssianCutscene`, this file) → Phase 2.
 - **Entering Phase 2:** Ossian's Resolve (sanity) is reset to **0** and **all debuffs on him are cleared**.
-- Open question for the owner: battle music during the cutscene — silence (stop the boss track, restart for Phase 2) or keep the track playing under it?
+- Music: silent during the cutscene (owner decision), boss track restarts for Phase 2.
 
 ## Boss intro (final bosses, all chapters)
 Code: `bossintro.js` → `playBossIntro(cfg, onDone)`, config table `BOSS_INTRO` (entry `ossian`). Preview: `python3 tools/build_bossintro_preview.py` → `previews/boss_intro_ossian.html`.
