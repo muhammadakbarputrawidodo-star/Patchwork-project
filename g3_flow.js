@@ -27,7 +27,7 @@ async function startTurn(){phase='upkeep';cueNext=null;banners=[];
  for(const e of alive('enemy')){e.slots=[];for(let i=0;i<e.nsl;i++){const sl={u:e,side:'enemy',i,spd:rollSpd(e),skill:pickEnemySkill(e,i),target:null,done:0};sl.reflect=e.reflect;eIcon(sl.skill);e.slots.push(sl);SLOTS.push(sl)}e.spd=e.slots[0].spd}
  for(const es of enemySlots())es.target=es.u.panic?null:enemyTargetSlot(es);
  phase='plan';lg('Turn '+turn+': assign skills, then press START.');if(AUTOB)scheduleAuto()}
-function scheduleAuto(){setTimeout(()=>{if(AUTOB&&phase==='plan'&&MODE==='battle'&&!result){autoPlan(1);runTurn()}},250+500*SPEEDK)}
+function scheduleAuto(){setTimeout(()=>{if(AUTOB&&phase==='plan'&&MODE==='battle'&&!result&&!TUT){autoPlan(1);runTurn()}},250+500*SPEEDK)}
 function enemyTargetSlot(es){const sk=SK[es.skill];let c=allySlots();if(!c.length)return null;
  const tau=c.filter(q=>q.u.st.Taunt);if(tau.length)c=tau;
  if(sk.aim==='fastest')return c.slice().sort((a,b)=>b.spd-a.spd)[0];if(sk.aim==='slowest')return c.slice().sort((a,b)=>a.spd-b.spd)[0];
