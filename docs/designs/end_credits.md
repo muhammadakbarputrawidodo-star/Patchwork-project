@@ -36,7 +36,7 @@ Wiring later (engine-unit): add `endcredits.js` to `build_g3.py`, call `playEndC
 copy the song next to `theme.mp3` in `dist/`, and point `art.src` at the built art (dist uses `dist/art/*.jpg`, `battle_test.html` is inline).
 
 ## Placeholders for the owner
-`[OWNER NAME]` (Director, Original Story, Character Art & Illustrations) and `[ARTIST]` (music) in `CREDITS_CH1.credits.pages`.
+Credits filled in (owner, Dec 2026): Director MAPA; Original Story MAPA, Dani; Character Art & Illustrations Noah, Lily, Hannah; Music "Crossing the Dawn" Ha-yoon.
 
 ## Lyric timings
 The song file has its own embedded lyric track (mov_text subtitle stream with Korean lines and start times).
