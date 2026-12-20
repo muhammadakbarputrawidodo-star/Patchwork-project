@@ -364,9 +364,9 @@ function tutOpen(p,o){o=o||{};p=Math.max(0,Math.min(TUTN-1,p|0));
  TUT={p,t:TNOW,no:0,noT:-9,from:TUTNO[0],rep:!!o.rep,demo:o.demo||null}}
 function tutReplay(p){p=p==null?1:p;
  if(MODE==='settings'&&SETRET==='battle'){backToBattle();tutOpen(p,{rep:1});return}
- const prev={m:MODE,b:BCUR,s:SETRET};BCUR=BTL.b1;BCUR.id='b1';BCUR.waves=null;BCUR.wave='1/1';FARMRUN=null;
+ const prev={m:MODE,b:BCUR,s:SETRET};TUTDEMO=1;BCUR=BTL.b1;BCUR.id='b1';BCUR.waves=null;BCUR.wave='1/1';FARMRUN=null;
  for(const k of new Set(BCUR.foes))buildEnemy(k);battleBG(BCUR.bg);MODE='battle';result=null;RES=null;restart();tutOpen(p,{rep:1,demo:prev})}
-function tutClose(){if(!TUT)return;const d=TUT.demo;TUT=null;SAVE.tut=TUTV;saveGame();
+function tutClose(){if(!TUT)return;const d=TUT.demo;TUT=null;TUTDEMO=0;SAVE.tut=TUTV;saveGame();
  if(d){MODE=d.m==='battle'?'menu':d.m;SETRET=d.s==='battle'?'menu':d.s;BCUR=d.b;U=[];SLOTS=[];result=null;phase='load';return}
  if(MODE==='battle'&&AUTOB&&phase==='plan'&&!result)scheduleAuto()}
 function tutGo(p){TUT.p=p;TUT.t=TNOW}

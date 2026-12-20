@@ -97,11 +97,11 @@ const EDEF={
  echo:{n:'The Echo Crowd',lv:10,hp:76,slots:2,spd:[3,5],heads:50,el:'angin',threat:'Murmur',kind:'Lining Dweller',wk:WK(['slash'],['tanah'],['blunt'],['angin']),pat:['e_mimic','e_mimic','e_stampede'],sc:.36,hy:210,
   idle:F_(()=>echoCrowd({})),atk:F_(()=>{echoCrowd({rush:1});c.save();c.translate(300,-160);drawHitFx('angin','blunt',.3,1.1,13);c.restore()}),ph:-300,
   lore:'A faceless crowd that copies your moves. Finish them fast.'},
- m_bd:{n:'Mirror Baldric',lv:11,hp:130,slots:1,spd:[2,5],heads:55,el:'tanah',threat:'Chorus',kind:'Lining Dweller',orig:'bd',wk:WK(['blunt'],[],[],[]),pat:['e_glass_cleave'],sc:.36,hy:200,mirror:1,
+ m_bd:{n:'Mirror Baldric',lv:11,hp:130,slots:1,spd:[2,5],heads:55,el:'tanah',threat:'Chorus',kind:'Lining Dweller · mini-boss',miniBoss:1,orig:'bd',wk:WK(['blunt'],[],[],[]),pat:['e_glass_cleave'],sc:.36,hy:200,mirror:1,
   idle:()=>IMGFN(mirrorOf(battleBD,1000,500))(),atk:()=>IMGFN(mirrorOf(P=>ATK.bd_slash(P),1000,500))(),ph:-344,lore:'Baldric, flipped and smiling. From turn 2 it copies the skill the real Baldric used last turn.'},
- m_ps:{n:'Mirror Patcheson',lv:11,hp:110,slots:1,spd:[3,6],heads:55,el:'bayangan',threat:'Chorus',kind:'Lining Dweller',orig:'ps',wk:WK(['blunt'],[],[],[]),pat:['e_jokes'],sc:.36,hy:200,mirror:1,
+ m_ps:{n:'Mirror Patcheson',lv:11,hp:110,slots:1,spd:[3,6],heads:55,el:'bayangan',threat:'Chorus',kind:'Lining Dweller · mini-boss',miniBoss:1,orig:'ps',wk:WK(['blunt'],[],[],[]),pat:['e_jokes'],sc:.36,hy:200,mirror:1,
   idle:()=>IMGFN(mirrorOf(battlePS,1000,500))(),atk:()=>IMGFN(mirrorOf(P=>ATK.ps_blunt(P),1000,500))(),ph:-344,lore:'Patcheson, flipped and smiling forever. From turn 2 it copies the real Patcheson.'},
- m_wm:{n:'Mirror Whisperwyn',lv:11,hp:96,slots:1,spd:[4,8],heads:55,el:'es',threat:'Chorus',kind:'Lining Dweller',orig:'wm',wk:WK(['blunt'],[],[],[]),pat:['e_silver_wire'],sc:.36,hy:184,mirror:1,
+ m_wm:{n:'Mirror Whisperwyn',lv:11,hp:96,slots:1,spd:[4,8],heads:55,el:'es',threat:'Chorus',kind:'Lining Dweller · mini-boss',miniBoss:1,orig:'wm',wk:WK(['blunt'],[],[],[]),pat:['e_silver_wire'],sc:.36,hy:184,mirror:1,
   idle:()=>IMGFN(mirrorOf(battleWM,1000,500))(),atk:()=>IMGFN(mirrorOf(P=>ATK.wm_slash(P),1000,500))(),ph:-296,lore:'Whisperwyn, flipped, with a warm voice. From turn 2 it copies the real Whisperwyn.'},
  ossian:{n:'Ossian Pawl',lv:11,hp:1100,slots:4,spd:[1,4],heads:55,el:'air',threat:'Chorus',kind:'Hooligan · Silk bearer · BOSS',wk:WK(['slash'],['petir'],['blunt'],['air']),pat:['e_appraisal','e_haggle','e_bought'],pat2:['e_silk_rend','e_final_offer','e_bought'],extra:['e_encore'],sc:.46,hy:286,boss:1,phases:[.25,.75],
   idle:F_(()=>npcOssian({grin:1})),idle2:F_(()=>npcOssianHollow()),atk2:F_(()=>npcOssianHollow({pose:'rend'})),enc:F_(()=>npcOssianHollow({pose:'encore'})),hy2:450,sc2:.6,n2:'Ossian · The Unclaimed Lot',ph2y:-500,atk:F_(()=>{c.save();c.rotate(.05);npcOssian({shout:1,brow:-3});c.restore();c.save();c.translate(300,-310);drawHitFx('air','proj',.22,1.2,17);c.restore();glowAt2(118,-310,60,'200,220,255',.6)}),ph:-390,
@@ -110,9 +110,9 @@ const BTL={
  s3_1:{lv:2,n:'Back-Alley Ambush',bg:'08_pawn_street',foes:['rowdy','brat2','rowdy','brat2','rowdy'],eslots:1},
  s5_1:{lv:4,n:'Lantern Wake',bg:'09_canal',foes:['drowned','shade','drowned','shade','drowned'],eslots:1},
  s7_1:{lv:8,n:'Rat Reinforcements',bg:'10_keepsake_front',foes:['rowdy','brat2','rowdy','brat2','rowdy'],eslots:1},
- s7_2:{lv:8,n:'Low Tide',bg:'09_canal',foes:['shade','drowned','shade','drowned','shade'],eslots:1},
+ s7_2:{lv:8,n:'Low Tide',bg:'09_canal',foes:['shade','drowned','shade','drowned','shade'],eslots:1,enc:'unfocused'},
  s9_1:{lv:11,n:'Standing Room Only',bg:'12_lining_street',foes:['shade','echo','shade','echo','shade'],eslots:1},
- b1:{n:'Street Toll',lv:1,bg:'08_pawn_street',foes:['rowdy','brat','rowdy']},
+ b1:{n:'Street Toll',lv:1,bg:'08_pawn_street',foes:['rowdy','brat','rowdy'],enc:'unfocused'},
  b2:{lv:3,n:'The Ones Who Sold',bg:'09_canal',foes:['drowned','shade','drowned']},
  b3:{lv:5,n:'Something in the Canal',bg:'09_canal',foes:['tide','drowned','drowned']},
  b4:{lv:7,n:'Doormen of Keepsake & Co.',bg:'10_keepsake_front',foes:['garrick','rowdy','rowdy']},
@@ -128,15 +128,15 @@ const HPK={ossian:1.9};// Ossian fights solo in 2 phases (25% / 75% of this tota
 for(const k in EGROW){const d=EDEF[k],q=HPK[k]||2.5;d.hp=Math.round(d.hp*q/5)*5;const m=EGROW[k][1],g=Math.round(EGROW[k][0]*q);d.hpG=g;d.hpB=d.hp-g*d.lv;d.defM=m}
 EDEF.brat2=Object.assign({},EDEF.brat,{n:'Slingshot Brat',lore:'Another Low Quay kid with a slingshot, paid in toll money. Low HP, high Speed: shoots the fastest target first.'});
 function eHpAt(k,lv){const d=EDEF[k];return Math.max(10,Math.round(d.hpB+d.hpG*lv))}
-// EXP farm: every run is one battle of 2 waves
+// EXP farm: every run is one battle of 2 waves. Farm = regular grunts only (Unfocused); mini bosses and the Mirrors stay in story fights.
 const FARM=[{ch:1,n:'Chapter 1 · Low Quay',tiers:[
-  {id:'f1',n:'Back-Alley Toll',lv:4,need:3,waves:[['rowdy','brat','rowdy'],['drowned','shade','drowned']],bg:'08_pawn_street',rw:{t1:5}},
-  {id:'f2',n:'Canal Night Shift',lv:9,need:6,waves:[['shade','drowned','shade'],['garrick','rowdy','rowdy']],bg:'09_canal',rw:{t1:4,t2:2}},
-  {id:'f3',n:'Lining Rehearsal',lv:11,need:9,waves:[['echo','echo','echo'],['m_bd','m_ps','m_wm']],bg:'12_lining_street',rw:{t2:4,t3:1},bonus:{k:'t3',p:.15}}]},
+  {id:'f1',n:'Back-Alley Toll',lv:4,need:3,waves:[['rowdy','brat','rowdy'],['drowned','shade','drowned']],bg:'08_pawn_street',rw:{t1:5},enc:'unfocused'},
+  {id:'f2',n:'Canal Night Shift',lv:9,need:6,waves:[['shade','drowned','shade'],['rowdy','brat','rowdy','brat2','rowdy']],bg:'09_canal',rw:{t1:4,t2:2},enc:'unfocused'},
+  {id:'f3',n:'Lining Rehearsal',lv:11,need:9,waves:[['shade','drowned','shade','drowned','shade'],['rowdy','brat','rowdy','brat2','rowdy']],bg:'12_lining_street',rw:{t2:4,t3:1},bonus:{k:'t3',p:.15},enc:'unfocused'}]},
  {ch:2,n:'Chapter 2 · ???',tiers:[],soon:1},{ch:3,n:'Chapter 3 · ???',tiers:[],soon:1}];
 // Thimble farm: same rules as the EXP farm, pays Silver Thimbles
 const FARMT=[{ch:1,n:'Chapter 1 · Low Quay',tiers:[
-  {id:'tf1',n:"Pawnbroker's Back Room",lv:6,need:3,waves:[['brat','rowdy','brat'],['shade','drowned','shade']],bg:'10_keepsake_front',rw:{thimble:60}}]},
+  {id:'tf1',n:"Pawnbroker's Back Room",lv:6,need:3,waves:[['brat','rowdy','brat'],['shade','drowned','shade']],bg:'10_keepsake_front',rw:{thimble:60},enc:'unfocused'}]},
  {ch:2,n:'Chapter 2 · ???',tiers:[],soon:1},{ch:3,n:'Chapter 3 · ???',tiers:[],soon:1}];
 let BCUR=BTL.b1,LASTA=null,LASTBY={};
 // sprites: idle/attack canvases, portraits, skill plates

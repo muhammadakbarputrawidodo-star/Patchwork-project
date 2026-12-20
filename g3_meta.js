@@ -95,7 +95,7 @@ function farmSkipBtn(x,y,w,h,t,n){const won=farmWon(t),cost=n*SKIPC,ok=won&&(SAV
  c.restore();BTNS.push({x,y,w,h,fn:()=>{if(farmSkip(t,n)==='ok')FARMSUM.t=TNOW}})}
 window.__PW&&(window.__PW.farmSkip=(L,i,n)=>farmSkip(({FARM,FARMT})[L][0].tiers[i],n),Object.defineProperty(window.__PW,'FARMSUM',{get:()=>FARMSUM}),window.__PW.farmWon=()=>SAVE.farmWon);
 function startFarm(t,n){FARMRUN={tier:t,total:n,done:0,gain:{t1:0,t2:0,t3:0,t4:0,thimble:0},bexp:0};FARMSUM=null;
- BCUR={n:t.n,lv:t.lv,waves:t.waves.map(w=>w.slice()),foes:t.waves[0].slice(),bg:t.bg,id:t.id,farm:1};
+ BCUR={n:t.n,lv:t.lv,waves:t.waves.map(w=>w.slice()),foes:t.waves[0].slice(),bg:t.bg,id:t.id,farm:1,enc:t.enc};
  for(const k of new Set(t.waves.flat()))buildEnemy(k);battleBG(t.bg);applySpeed();MODE='battle';result=null;U=[];SLOTS=[];phase='loadout';
  Object.assign(CAM,{x:682,y:300,z:1,tx:682,ty:300,tz:1,lock:0,mode:'all'});openLoadout()}
 function farmNext(){RES=null;result=null;restart()}

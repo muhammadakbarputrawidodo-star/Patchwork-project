@@ -4,8 +4,8 @@ const VIEWS={all:{x:682,y:300,z:1,n:'ALL'},enemy:{x:960,y:318,z:1.35,n:'ENEMIES'
 const VBTN={x:1112,y:10,w:158,h:44};
 function setView(m,temp){if(!temp)CAM.mode=m;if(CAM.lock)return;const v=VIEWS[m];CAM.tx=v.x;CAM.ty=v.y;CAM.tz=v.z}
 function cycleView(){if(CAM.lock)return;const o=['all','enemy','ally'];setView(o[(o.indexOf(CAM.mode)+1)%3]);say('View: '+VIEWS[CAM.mode].n)}
-function camEvent(x,y,z){CAM.lock=1;CAM.tx=x;CAM.ty=y;CAM.tz=z}
-function camRelease(){CAM.lock=0;setView(CAM.mode)}
+function camEvent(x,y,z){if(CALC)return;CAM.lock=1;CAM.tx=x;CAM.ty=y;CAM.tz=z}
+function camRelease(){if(CALC)return;CAM.lock=0;setView(CAM.mode)}
 const SX=682,SY=300;
 function w2s(x,y){return{x:(x-CAM.x)*CAM.z+SX,y:(y-CAM.y)*CAM.z+SY}}
 function camStep(){const L=SPEEDK<1?1:.14;CAM.x+=(CAM.tx-CAM.x)*L;CAM.y+=(CAM.ty-CAM.y)*L;CAM.z+=(CAM.tz-CAM.z)*L;

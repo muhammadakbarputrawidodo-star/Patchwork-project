@@ -22,7 +22,7 @@ function fcnt(t){return t&&t.st.Fracture?t.st.Fracture.c:0}
 function idUnit(id){const k=IDENT[id]&&IDENT[id].ch;const u=k&&U.find(v=>v.key===k&&v.side==='ally'&&v.hp>0);return u&&eqId(k)===id?u:null}
 function stealBuff(s,t,x){if(x.once)return 0;const b=buffs(t)[0];if(!b)return 0;x.once=1;const v=t.st[b];delete t.st[b];if(!(b==='Pledge'&&!isKeep(s)))s.st[b]={p:v.p,c:v.c};pop(s,'Stole '+b,'#c8a0ff',1);return 1}
 // boss rules: isBoss = the chapter boss only (EDEF boss:1, Ossian). isBossLike = boss or mini boss (EDEF miniBoss:1:
-// Garrick, Usher). Hard control (Stun/Seated/Panic) and the Resolve Heads-penalty cap (-25) use isBossLike.
+// Garrick, Usher, the Mirror Twins m_bd/m_ps/m_wm). Hard control (Stun/Seated/Panic) and the Resolve Heads-penalty cap (-25) use isBossLike.
 function isBoss(t){const d=t&&t.side==='enemy'&&typeof EDEF!=='undefined'&&EDEF[t.kind];return !!(d&&d.boss)}
 function isBossLike(t){const d=t&&t.side==='enemy'&&typeof EDEF!=='undefined'&&EDEF[t.kind];return !!(d&&(d.boss||d.miniBoss))}
 // returns 1 when the target is a boss (the caller gives its +2 Count replacement instead)

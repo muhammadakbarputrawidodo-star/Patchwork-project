@@ -43,7 +43,7 @@ function coinHit(s,t,sk,x,power,bonus,cracked){const res={dmg:0,killed:0,sank:0}
  if(t.st.Dread&&t.hp>0){const q=t.st.Dread,r0=t.res;let hurt=0;if(t.res<=RMIN){fixDmg(t,q.p,'#c090ff');hurt=1}else if(!t.st.Inspired)loseRes(t,q.p);if(--q.c<=0)delete t.st.Dread;
   if(r0>RMIN&&t.res<=RMIN)res.sank=1;if(t.side==='enemy'&&(hurt||res.sank))idDreadHit(t)}
  if(t.hp<=0)res.killed=1;return res}
-function dmg(u,d,src,col='#fff',big){if(u.hp<=0||d<=0)return;if(window.DBG)DBG.push([src?src.n:'-',u.n,d]);u.hp=Math.max(0,u.hp-d);u.shake=.3;pops.push({x:u.x+(Math.random()*30-15),y:u.y-120,t:'-'+d,col,age:0,big:big?1.4:1,u});
+function dmg(u,d,src,col='#fff',big){if(u.hp<=0||d<=0)return;if(window.DBG)DBG.push([src?src.n:'-',u.n,d]);if(CALC&&CALC.cur)CALC.cur.dmg.push([src?src.n:'-',u.n,d]);u.hp=Math.max(0,u.hp-d);u.shake=.3;pops.push({x:u.x+(Math.random()*30-15),y:u.y-120,t:'-'+d,col,age:0,big:big?1.4:1,u});
  if(u.hp<=0){lg(u.n+' is defeated.');if(u.side==='ally')for(const a of alive('ally'))loseRes(a,10);else{for(const a of alive('enemy'))loseRes(a,10);if(u.orig){const o=U.find(v=>v.key===u.orig&&v.hp>0);if(o){add(o,'Fragile',10,1,u);pop(u,'Shatter!','#e8f4ff')}}}}
  else if(u.side==='ally')idHurt(u);if(u.hp>0&&u.side==='ally'&&u.key!=='bd'&&eqId('bd')!=='bd_gk'&&!heroUsed&&u.hp<u.mhp*.25){const b=U.find(v=>v.key==='bd'&&v.hp>0);if(b){heroUsed=1;heroGuard=u;lg('The Hero Who Came: Baldric will guard '+u.n+'.');pop(b,'Hero!','#fff0a0')}}}
 function newX(){return{clashP:0,coinP:0,baseP:0,cb:[0,0,0,0,0],heads:[],hitList:[],first:new Set()}}

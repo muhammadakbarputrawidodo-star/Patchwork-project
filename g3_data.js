@@ -2,8 +2,9 @@
 {
 const W=1280,H=720,R=Math.min(2,window.devicePixelRatio||1);
 const cv=document.getElementById('game');cv.width=W*R;cv.height=H*R;const MC=cv.getContext('2d');
-const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEEDK));
-let SPEEDK=1;
+// sleep: in Unfocused calc mode (CALC set, g3_unfocused.js) it resolves at once and records a frame; STATMS sums screen time (normal speed)
+const sleep=ms=>{if(CALC)return calcSleep(ms);STATMS+=ms;return new Promise(r=>setTimeout(r,ms*SPEEDK))};
+let SPEEDK=1,CALC=null,STATMS=0;
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

@@ -2,7 +2,7 @@ import os,shutil,json
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 L=open('icons.html').read().split('\n'); _si=next(i for i,l in enumerate(L) if l.startswith('const SETS')); icons='\n'.join(L[2:_si+1])+'\n'+'\n'.join(L[_si+2:_si+6])
 libs=''.join(open(f).read()+'\n' for f in ['helpers.js','chibi.js','nametag.js','battle.js','attack.js','border.js','hollow.js','coins.js','fx.js','npc.js','ossian_hollow.js','identity_sprites.js','identity_atk.js','identity_usher.js','status_icons.js','patchy.js'])
-game=''.join(open(f).read()+'\n' for f in ['story_data.js','g3_data.js','g3_core.js','g3_flow.js','g3_ui.js','g3_cam2.js','g3_enemies.js','g3_ident.js','g3_input.js','g3_story.js','g3_meta.js','g3_chars.js','g3_hub.js','g3_gacha.js'])
+game=''.join(open(f).read()+'\n' for f in ['story_data.js','g3_data.js','g3_core.js','g3_flow.js','g3_unfocused.js','g3_ui.js','g3_cam2.js','g3_enemies.js','g3_ident.js','g3_input.js','g3_story.js','g3_meta.js','g3_chars.js','g3_hub.js','g3_gacha.js'])
 open('game.js','w').write(game)
 head='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0606"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">

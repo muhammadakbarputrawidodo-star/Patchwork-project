@@ -26,7 +26,7 @@ def main():
   tests = [
     ('t_err', []), ('t_content', []), ('t_title', []), ('t_dist', []), ('t_hub', []), ('t_chars', []),
     ('t_gacha', []), ('t_id2', []), ('t_vn2', []), ('t_cutscene', []), ('t_hollow', []), ('t_farmskip', []),
-    ('t_side', []), ('t_credits', []),
+    ('t_side', []), ('t_credits', []), ('t_unfocused', []),
     ('t_bal', bal_story + ['--noshots']), ('t_bal_us', bal_story + ['--noshots']),
     ('t_bal:boss', ['boss', '--seeds', boss, '--noshots']), ('t_bal_us:boss', ['boss', '--seeds', boss, '--noshots']),
   ]
