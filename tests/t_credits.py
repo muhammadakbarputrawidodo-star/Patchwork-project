@@ -1,6 +1,6 @@
 # End credits (endcredits.js): trigger after Stage 11's last line (forced past the automation skip), seek through it,
 # check the painting and the song load, lyrics/credits panel at their times, it ends back on the stage list, and
-# Settings > END CREDITS replays it. Screenshot: previews/credits_ingame.png. No JS errors.
+# Plays on every Stage 11 clear. Screenshot: previews/credits_ingame.png. No JS errors.
 import os,sys,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from _pw import browser,open_page,Checker,run,PAGE
 async def st(pg):return json.loads(await pg.evaluate("JSON.stringify(window.__EC?__EC.state():null)"))
@@ -31,12 +31,15 @@ async def main():
       await pg.evaluate("__EC.freeze(false);__EC.seek(268.8)");await pg.wait_for_timeout(1500)
       after=json.loads(await pg.evaluate("JSON.stringify({ec:!!window.__EC,mode:__PW.mode,cred:__PW.credits(),mute:!!window.CUT_MUTE})"));print('end',after)
       ck.check('after the credits: stage list, seen flag saved, bgm unmuted',not after['ec'] and after['mode']=='stages' and after['cred']['seen'] and not after['mute'],after)
-    # 2) only the first time: Stage 11 end again goes straight to the stage list
+    # 2) every time: replaying Stage 11 plays the credits again
     await pg.evaluate("__PW.startStage(10)");await pg.wait_for_timeout(400);await pg.evaluate("__PW.skip()");await pg.wait_for_timeout(400)
     await pg.mouse.click(640,400);await pg.wait_for_timeout(1200)
     m=await pg.evaluate("[!!window.__EC,__PW.mode]");print('second time',m)
-    ck.check('second clear: no credits, back to the stage list',m==[False,'stages'],m)
-    # 3) replay hook (Settings > END CREDITS uses the same function) + skip
+    ck.check('second clear: credits play again',m[0],m)
+    await pg.evaluate("__EC.skip()");await pg.wait_for_timeout(1500)
+    m=await pg.evaluate("[!!window.__EC,__PW.mode]");print('after skip',m)
+    ck.check('after skipping: back to the stage list',m==[False,'stages'],m)
+    # 3) direct hook + skip
     await pg.evaluate("__PW.playCredits()");await pg.wait_for_timeout(800)
     ck.check('replay hook plays the credits',bool(await st(pg)))
     await pg.evaluate("__EC.skip()");await pg.wait_for_timeout(1500)

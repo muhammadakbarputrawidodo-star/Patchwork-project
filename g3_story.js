@@ -192,7 +192,7 @@ function drawSettings(){cover(bgCanvas('04_bobbin_silent'));c.fillStyle='rgba(8,
   c.fillStyle='rgba(240,228,200,.6)';c.font=`15px ${FONT}`;c.textAlign='left';wrap('Ends the battle as a DEFEAT. No rewards.',220).forEach((l,i)=>c.fillText(l,X+546,Y+514+i*20))}
  else{
  c.fillStyle='#c8b48c';c.font=`22px ${FONT}`;c.textAlign='left';c.fillText('Story progress',X+34,Y+460);
- if(SAVE.cred1||SAVE.cleared>=11)btn(X+Wd-214,Y+430,180,44,'END CREDITS',()=>playCredits(),{fs:18,col:'#ffd27a'});c.fillStyle='#e8dcc6';c.font=`18px ${FONT}`;c.fillText(SAVE.cleared+' / 11 stages cleared',X+290,Y+460);
+ c.fillStyle='#e8dcc6';c.font=`18px ${FONT}`;c.fillText(SAVE.cleared+' / 11 stages cleared',X+290,Y+460);
  btn(X+290,Y+478,240,50,CONFIRM?'TAP AGAIN TO RESET':'RESET ALL PROGRESS',()=>{if(CONFIRM){SAVE.cleared=0;SAVE.pipStay=0;SAVE.lv={bd:1,ps:1,wm:1};SAVE.exp={bd:0,ps:0,wm:0};SAVE.inv={t1:0,t2:0,t3:0,t4:0};SAVE.got={};saveGame();CONFIRM=0;say2('Progress reset')}else CONFIRM=1},{fs:17,col:'#e04040'});
  btn(X+544,Y+478,220,50,'UNLOCK ALL STAGES',()=>{SAVE.cleared=Math.max(SAVE.cleared,10);saveGame();say2('All stages unlocked')},{fs:18});
  btn(X+290,Y+536,240,44,'+10,000 THIMBLES',()=>{SAVE.inv.thimble=(SAVE.inv.thimble||0)+10000;saveGame();say2('+10,000 Silver Thimbles (test)')},{fs:16,col:'#8af0a0'});
@@ -249,15 +249,17 @@ function sceneTap(){if(!SC||SC.choice)return;const n=SC.node;if(!n){advance();re
 function skipScene(){if(!SC)return;// fast-forward to the next choice, battle, or the end
  for(let g=0;g<999;g++){if(SC.choice||MODE!=='scene')return;const n=SC.node;if(n&&n.t==='end')return;advance();if(MODE!=='scene')return}}
 // ---------- END CREDITS (endcredits.js) ----------
-// After the last line of Stage 11 (STORY_NODES[10]: the CHAPTER 1 COMPLETE card) the first tap plays the end credits once
-// (SAVE.cred1), then the game continues to the stage list exactly as before. Replay: Settings > END CREDITS.
+// Every chapter has its own end credits. CREDITS_AT maps the story-stage index of a chapter's final scene to its config
+// (endcredits.js: CREDITS_CH1, CREDITS_CH2 ...). They play EVERY time that final scene ends (first clear and replays),
+// then the game continues to the stage list exactly as before. No Settings replay (owner's call).
 // Skipped under automation (navigator.webdriver) or __PW.noCut, unless a test sets __PW.credForce(1).
-const CREDITS_AT=10;let CREDFORCE=0,CREDON=0;
-function playCredits(done){if(CREDON||typeof playEndCredits!=='function'||typeof CREDITS_CH1==='undefined'){done&&done();return false}
- CREDON=1;(window.__CUTLOG=window.__CUTLOG||[]).push('credits');playEndCredits(CREDITS_CH1,()=>{CREDON=0;done&&done()});return true}
-function creditsGate(){if(CREDON)return true;if(!SC||SC.i!==CREDITS_AT||SAVE.cred1)return false;
+const CREDITS_AT={10:'CREDITS_CH1'};let CREDFORCE=0,CREDON=0;
+function credCfg(name){try{return typeof window[name]==='object'?window[name]:(0,eval)(name)}catch(e){return null}}
+function playCredits(done,name){const cfg=credCfg(name||'CREDITS_CH1');if(CREDON||typeof playEndCredits!=='function'||!cfg){done&&done();return false}
+ CREDON=1;(window.__CUTLOG=window.__CUTLOG||[]).push('credits');playEndCredits(cfg,()=>{CREDON=0;done&&done()});return true}
+function creditsGate(){if(CREDON)return true;if(!SC||!(SC.i in CREDITS_AT))return false;
  if(!CREDFORCE&&(cutSkip()||(typeof navigator!=='undefined'&&navigator.webdriver)))return false;
- return playCredits(()=>{SAVE.cred1=1;saveGame();if(SC&&SC.i===CREDITS_AT)stageClear()})}
+ const at=SC.i;return playCredits(()=>{SAVE.cred1=1;saveGame();if(SC&&SC.i===at)stageClear()},CREDITS_AT[at])}
 window.__PW.credForce=v=>{CREDFORCE=v?1:0};window.__PW.playCredits=()=>{window.__CREDDONE=0;return playCredits(()=>{window.__CREDDONE=1})};
 window.__PW.credits=()=>({on:CREDON,seen:!!SAVE.cred1,done:!!window.__CREDDONE});
 function stageClear(){const i=SC?SC.i:0;if(i+1>SAVE.cleared){SAVE.cleared=Math.min(11,i+1);saveGame()}if(!SAVE.got['s'+i]){SAVE.got['s'+i]=1;const rw=Object.assign({thimble:120},STAGE_RW[i]||{});giveItems(rw);toastItems(rw,'Stage '+(i+1)+' first clear');saveGame()}SC=null;SEL=Math.min(i+1,10);goStages();MODE='stages'}

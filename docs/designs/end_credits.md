@@ -2,8 +2,9 @@
 
 Status: **in the game** (Chapter 1). `build_g3.py` loads `endcredits.js` after `cutscene_ossian.js`.
 Trigger: `g3_story.js` `sceneTap()` → `creditsGate()`: the first tap on Stage 11's last node (`STORY_NODES[10]`, the
-CHAPTER 1 COMPLETE card) plays `playEndCredits(CREDITS_CH1)` once (`SAVE.cred1`), then `stageClear()` as before.
-Replay: Settings > END CREDITS (shown once seen or all 11 stages cleared). Skipped under `navigator.webdriver` / `__PW.noCut`
+CHAPTER 1 COMPLETE card) plays `playEndCredits(CREDITS_CH1)` EVERY time (first clear and every replay), then `stageClear()`.
+Each chapter has its own credits: add `CREDITS_CH2` etc. in endcredits.js and map the chapter's final story-stage index in
+`CREDITS_AT` (g3_story.js), e.g. `{10:'CREDITS_CH1', 21:'CREDITS_CH2'}`. No Settings replay (owner's call). Skipped under `navigator.webdriver` / `__PW.noCut`
 unless `__PW.credForce(1)`; test hooks `__PW.playCredits()`, `__PW.credits()`, `__EC.seek/freeze/state/skip`. Test: `tests/t_credits.py`.
 Assets: battle_test.html loads `art_credits_ch1.jpg` and `credits_ch1.mp3` from the repo root; the dist build copies them to
 `dist/art/credits_ch1.jpg` (src rewritten with a ?v= hash) and `dist/credits_ch1.mp3`. Nothing is inlined in index.html.
