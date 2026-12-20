@@ -42,7 +42,7 @@ head='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="v
 #ov .detail{margin-top:10px}#ov .go{display:block;margin:20px auto 0;font:700 34px Oswald,sans-serif;background:#e8642a;color:#1a0e08;border:4px solid #2a1208;border-radius:14px;padding:10px 54px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head>
 <body><canvas id="game"></canvas><div id="safe"></div><button id="fsb" type="button" aria-label="Fullscreen"></button><div id="ov"></div><div id="hint">Rotate your phone to landscape for a bigger battle screen.</div>'''
-open('battle_test.html','w').write(head+'<script>'+libs+'</script><script>'+open('itemart.js').read()+'</script><script>'+open('art.js').read()+'</script><script>'+open('sfx.js').read()+'</script><script>'+open('trio_ex.js').read()+'</script><script>'+open('kit_vn.js').read()+'</script><script>'+open('kit_bg.js').read()+'</script><script>'+open('kit_van.js').read()+'</script><script>'+icons+'\n'+open('defico.js').read()+'</script><script>'+game+'</script><script>'+open('bossintro.js').read()+'\n'+open('cutscene_ossian.js').read()+'</script></body></html>')
+open('battle_test.html','w').write(head+'<script>'+libs+'</script><script>'+open('itemart.js').read()+'</script><script>'+open('art.js').read()+'</script><script>'+open('sfx.js').read()+'</script><script>'+open('trio_ex.js').read()+'</script><script>'+open('kit_vn.js').read()+'</script><script>'+open('kit_bg.js').read()+'</script><script>'+open('kit_van.js').read()+'</script><script>'+icons+'\n'+open('defico.js').read()+'</script><script>'+game+'</script><script>'+open('bossintro.js').read()+'\n'+open('cutscene_ossian.js').read()+'\n'+open('endcredits.js').read()+'</script></body></html>')
 # dist/index.html: artwork is NOT inlined. art.js (ARTSRC base64) is split into dist/art/<key>.jpg and a tiny
 # loader; the browser caches the JPEGs and the page stays small. battle_test.html (file://, tests) keeps it inline,
 # because file:// images would taint the canvas.
@@ -54,5 +54,8 @@ for k,b in _art.items():
 _loader='const ARTSRC='+json.dumps(_ref)+';const ARTIMG={};for(const k in ARTSRC){const im=new Image();im.decoding="async";im.src=ARTSRC[k];ARTIMG[k]=im}'
 _html=open('battle_test.html').read();_inl='<script>'+open('art.js').read()+'</script>';assert _html.count(_inl)==1
 if _ref:_html=_html.replace(_inl,'<script>'+_loader+'</script>').replace('</head>','<link rel="preload" as="image" href="'+_ref.get('title','')+'"></head>',1)
-open('dist/index.html','w').write(_html);[shutil.copyfile(m,'dist/'+m) for m in ('theme.mp3','battle.mp3','boss.mp3','manifest.webmanifest','icon-192.png','icon-512.png')]
+# end credits (endcredits.js): the painting goes to dist/art/credits_ch1.jpg, the song next to theme.mp3 (never inlined)
+_cr=open('art_credits_ch1.jpg','rb').read();open('dist/art/credits_ch1.jpg','wb').write(_cr);_crs="src:'art_credits_ch1.jpg'";assert _html.count(_crs)==1
+_html=_html.replace(_crs,"src:'art/credits_ch1.jpg?v=%s'"%hashlib.sha1(_cr).hexdigest()[:8])
+open('dist/index.html','w').write(_html);[shutil.copyfile(m,'dist/'+m) for m in ('theme.mp3','battle.mp3','boss.mp3','credits_ch1.mp3','manifest.webmanifest','icon-192.png','icon-512.png')]
 print('ok: battle_test.html + dist/index.html (%d KB) + dist/art/ (%d files)'%(os.path.getsize('dist/index.html')//1024,len(_art)))

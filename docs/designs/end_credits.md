@@ -1,8 +1,14 @@
-# End credits (per chapter) — sample, not in the game yet
+# End credits (per chapter)
 
-Status: **sample only**. `endcredits.js` is not in `build_g3.py`; nothing in the game calls it yet.
-Preview: `previews/end_credits_ch1.html` (one file, art + song inlined, open on a phone, tap TAP TO PLAY).
-Rebuild the preview: `python3 tools/build_endcredits_preview.py`.
+Status: **in the game** (Chapter 1). `build_g3.py` loads `endcredits.js` after `cutscene_ossian.js`.
+Trigger: `g3_story.js` `sceneTap()` → `creditsGate()`: the first tap on Stage 11's last node (`STORY_NODES[10]`, the
+CHAPTER 1 COMPLETE card) plays `playEndCredits(CREDITS_CH1)` once (`SAVE.cred1`), then `stageClear()` as before.
+Replay: Settings > END CREDITS (shown once seen or all 11 stages cleared). Skipped under `navigator.webdriver` / `__PW.noCut`
+unless `__PW.credForce(1)`; test hooks `__PW.playCredits()`, `__PW.credits()`, `__EC.seek/freeze/state/skip`. Test: `tests/t_credits.py`.
+Assets: battle_test.html loads `art_credits_ch1.jpg` and `credits_ch1.mp3` from the repo root; the dist build copies them to
+`dist/art/credits_ch1.jpg` (src rewritten with a ?v= hash) and `dist/credits_ch1.mp3`. Nothing is inlined in index.html.
+Standalone preview: `previews/end_credits_ch1.html` (`python3 tools/build_endcredits_preview.py`).
+Chapter 1 timings now: pages 16 s from 7 s, end card from 119 s, panel fades out 146–152 s (see `CREDITS_CH1.credits`).
 
 ## Files
 | File | What |
@@ -15,7 +21,7 @@ Rebuild the preview: `python3 tools/build_endcredits_preview.py`.
 ## What happens (Chapter 1 timings)
 - 0–1.5 s fade from black; the camera is already framed on Hook-Hand Garrick and Pip (`cam.box`).
 - 0–258 s one eased (sine in-out, log-scale zoom) zoom-out to the whole painting. 258–264.5 s hold. 264.5–269.4 s fade to black → `onDone()`.
-- Credits column (right, dark gradient panel): Book Cool logo at 2.5 s, pages from 7 s, 18 s each, end card from 115 s; the panel fades out 142–148 s. After that only the art, rain and lyrics remain; song and zoom keep going.
+- Credits column (right, dark gradient panel): Book Cool logo at 2.5 s, pages from 7 s, 16 s each, end card from 119 s; the panel fades out 146–152 s. After that only the art, rain and lyrics remain; song and zoom keep going.
 - Lyrics: bottom centre of the visible art (moves to screen centre once the panel is gone).
 - SKIP (top left): from 5 s for 10 s, then again for 4 s after any tap. Esc skips too. In-game music is muted through `window.CUT_MUTE`.
 - The clock follows `audio.currentTime` while the song plays (lyrics stay in sync); if the browser blocks sound, the overlay shows TAP TO PLAY and waits.

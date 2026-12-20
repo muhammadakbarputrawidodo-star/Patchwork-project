@@ -87,6 +87,25 @@ let SEL=0,CONFIRM=0,THUMB={};
 function thumb(i){if(THUMB[i])return THUMB[i];const key=firstBG(i);if(!BGC[key]&&THUMB._busy===performance.now())return null;THUMB._busy=performance.now();THUMB[i]=offR(256,144,()=>{c.drawImage(bgCanvas(key),0,0,256,144)});return THUMB[i]}
 function firstBG(i){const n=STORY_NODES[i].find(n=>n.t==='bg'&&!(i===0&&n.k==='07_rail_border'));return n?n.k:'01_bobbin_dusk'}
 // title screen: the owner's illustration (static, cover-fit), logo + prompt in the dark left column
+// ---------- team splash (Book Cool) before the title: fade in, hold, fade out (~2.8 s); tap skips ----------
+// g3_input.js sets MODE='splash' after loading; under automation (navigator.webdriver) it goes straight to 'title'.
+let SPLASH0=null,BCLOGO=null;const SPLASHT=2.8;
+function bcLogo(){if(BCLOGO)return BCLOGO;// branding/book_cool_logo_white.svg, drawn with Path2D (no image file needed)
+ const mk=['M248 408 C206 382 150 372 84 378 L84 226 C150 218 206 228 248 256 Z','M264 408 C306 382 362 372 428 378 L428 322 C372 318 312 330 264 356 Z','M264 334 C310 274 370 246 434 244 L428 296 C370 296 312 310 264 334 Z','M264 314 C290 228 342 172 410 150 L420 200 C354 216 300 258 264 314 Z'];
+ const wind=['M36 186 C110 186 170 176 222 142','M112 124 C168 120 210 104 244 76'];
+ const word='M12.0 0 V140 M0 12.0 H58 A28.5 28.5 0 0 1 58 70 H12.0 M0 128.0 H64 A28.5 28.5 0 0 0 64 70 H12.0 M146.0 70 A58.0 58.0 0 1 1 262.0 70 A58.0 58.0 0 1 1 146.0 70 M314.0 70 A58.0 58.0 0 1 1 430.0 70 A58.0 58.0 0 1 1 314.0 70 M482.0 0 V140 M582 -20 L488.0 92 M518 52 L590 160 M769.1 31.2 A58.0 58.0 0 1 0 769.1 108.8 M822.0 70 A58.0 58.0 0 1 1 938.0 70 A58.0 58.0 0 1 1 822.0 70 M990.0 70 A58.0 58.0 0 1 1 1106.0 70 A58.0 58.0 0 1 1 990.0 70 M1158.0 0 V128.0 H1238';
+ return BCLOGO={mk:mk.map(d=>new Path2D(d)),wind:wind.map(d=>new Path2D(d)),word:new Path2D(word)}}
+function drawSplash(){if(SPLASH0==null)SPLASH0=TNOW;const t=TNOW-SPLASH0;c.fillStyle='#000';c.fillRect(0,0,1280,720);
+ if(t>=SPLASHT){SPLASH0=null;MODE='title';return}
+ const a=Math.min(1,t/.6,(SPLASHT-t)/.6),L=bcLogo(),col='#ffffff';
+ c.save();c.globalAlpha=Math.max(0,a);
+ // the mark: book with two wind strokes; the strokes drift a little, like a breeze
+ c.save();c.translate(640,272);c.scale(.42,.42);c.translate(-231,-238);c.fillStyle=col;L.mk.forEach(p=>c.fill(p));
+ c.translate(-18*(1-Math.min(1,t/1.2)),0);c.strokeStyle=col;c.lineWidth=18;c.lineCap='round';L.wind.forEach(p=>c.stroke(p));c.restore();
+ // the word mark
+ c.save();c.translate(640-1238*.22/2,412);c.scale(.22,.22);c.beginPath();c.rect(-10,0,1258,140);c.clip();c.strokeStyle=col;c.lineWidth=24;c.lineJoin='miter';c.lineCap='butt';c.stroke(L.word);c.restore();
+ c.fillStyle='rgba(255,255,255,.55)';c.font=`18px ${FONT}`;c.textAlign='center';if('letterSpacing' in c)c.letterSpacing='6px';c.fillText('PRESENTS',640,500);if('letterSpacing' in c)c.letterSpacing='0px';
+ c.restore();BTNS.push({x:0,y:0,w:1280,h:720,fn:()=>{SPLASH0=null;MODE='title'}})}
 function drawTitle(){const t=TNOW,im=ARTIMG.title;
  if(im&&im.complete&&im.naturalWidth){const s=Math.max(1280/im.naturalWidth,720/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;c.drawImage(im,(1280-w)/2,(720-h)/2,w,h)}else{c.fillStyle='#0a0814';c.fillRect(0,0,1280,720)}
  const g=c.createLinearGradient(0,0,640,0);g.addColorStop(0,'rgba(6,4,14,.78)');g.addColorStop(.6,'rgba(6,4,14,.42)');g.addColorStop(1,'rgba(6,4,14,0)');c.fillStyle=g;c.fillRect(0,0,640,720);
@@ -172,7 +191,8 @@ function drawSettings(){cover(bgCanvas('04_bobbin_silent'));c.fillStyle='rgba(8,
   btn(X+290,Y+490,240,60,'SURRENDER',()=>{if(can)SURQ=1;else say2('Wait until the turn ends')},{fs:24,fill:can?'#8a1a14':'#3a1a14',col:can?'#ffb0a0':'#8a6a60'});
   c.fillStyle='rgba(240,228,200,.6)';c.font=`15px ${FONT}`;c.textAlign='left';wrap('Ends the battle as a DEFEAT. No rewards.',220).forEach((l,i)=>c.fillText(l,X+546,Y+514+i*20))}
  else{
- c.fillStyle='#c8b48c';c.font=`22px ${FONT}`;c.textAlign='left';c.fillText('Story progress',X+34,Y+460);c.fillStyle='#e8dcc6';c.font=`18px ${FONT}`;c.fillText(SAVE.cleared+' / 11 stages cleared',X+290,Y+460);
+ c.fillStyle='#c8b48c';c.font=`22px ${FONT}`;c.textAlign='left';c.fillText('Story progress',X+34,Y+460);
+ if(SAVE.cred1||SAVE.cleared>=11)btn(X+Wd-214,Y+430,180,44,'END CREDITS',()=>playCredits(),{fs:18,col:'#ffd27a'});c.fillStyle='#e8dcc6';c.font=`18px ${FONT}`;c.fillText(SAVE.cleared+' / 11 stages cleared',X+290,Y+460);
  btn(X+290,Y+478,240,50,CONFIRM?'TAP AGAIN TO RESET':'RESET ALL PROGRESS',()=>{if(CONFIRM){SAVE.cleared=0;SAVE.pipStay=0;SAVE.lv={bd:1,ps:1,wm:1};SAVE.exp={bd:0,ps:0,wm:0};SAVE.inv={t1:0,t2:0,t3:0,t4:0};SAVE.got={};saveGame();CONFIRM=0;say2('Progress reset')}else CONFIRM=1},{fs:17,col:'#e04040'});
  btn(X+544,Y+478,220,50,'UNLOCK ALL STAGES',()=>{SAVE.cleared=Math.max(SAVE.cleared,10);saveGame();say2('All stages unlocked')},{fs:18});
  btn(X+290,Y+536,240,44,'+10,000 THIMBLES',()=>{SAVE.inv.thimble=(SAVE.inv.thimble||0)+10000;saveGame();say2('+10,000 Silver Thimbles (test)')},{fs:16,col:'#8af0a0'});
@@ -224,10 +244,22 @@ function o_(n,i){return n.opts[i]}
 function cps(){return [28,55,110,1e6][SAVE.txt]}
 function fullText(n){return n.t==='say'?n.x:n.x||''}
 function sceneTap(){if(!SC||SC.choice)return;const n=SC.node;if(!n){advance();return}
- if(n.t==='end'){fadeTo(stageClear);return}
+ if(n.t==='end'){if(creditsGate())return;fadeTo(stageClear);return}
  const len=fullText(n).length+(n.tr?n.tr.length:0);if(SC.shown<len){SC.shown=1e9;return}advance()}
 function skipScene(){if(!SC)return;// fast-forward to the next choice, battle, or the end
  for(let g=0;g<999;g++){if(SC.choice||MODE!=='scene')return;const n=SC.node;if(n&&n.t==='end')return;advance();if(MODE!=='scene')return}}
+// ---------- END CREDITS (endcredits.js) ----------
+// After the last line of Stage 11 (STORY_NODES[10]: the CHAPTER 1 COMPLETE card) the first tap plays the end credits once
+// (SAVE.cred1), then the game continues to the stage list exactly as before. Replay: Settings > END CREDITS.
+// Skipped under automation (navigator.webdriver) or __PW.noCut, unless a test sets __PW.credForce(1).
+const CREDITS_AT=10;let CREDFORCE=0,CREDON=0;
+function playCredits(done){if(CREDON||typeof playEndCredits!=='function'||typeof CREDITS_CH1==='undefined'){done&&done();return false}
+ CREDON=1;(window.__CUTLOG=window.__CUTLOG||[]).push('credits');playEndCredits(CREDITS_CH1,()=>{CREDON=0;done&&done()});return true}
+function creditsGate(){if(CREDON)return true;if(!SC||SC.i!==CREDITS_AT||SAVE.cred1)return false;
+ if(!CREDFORCE&&(cutSkip()||(typeof navigator!=='undefined'&&navigator.webdriver)))return false;
+ return playCredits(()=>{SAVE.cred1=1;saveGame();if(SC&&SC.i===CREDITS_AT)stageClear()})}
+window.__PW.credForce=v=>{CREDFORCE=v?1:0};window.__PW.playCredits=()=>{window.__CREDDONE=0;return playCredits(()=>{window.__CREDDONE=1})};
+window.__PW.credits=()=>({on:CREDON,seen:!!SAVE.cred1,done:!!window.__CREDDONE});
 function stageClear(){const i=SC?SC.i:0;if(i+1>SAVE.cleared){SAVE.cleared=Math.min(11,i+1);saveGame()}if(!SAVE.got['s'+i]){SAVE.got['s'+i]=1;const rw=Object.assign({thimble:120},STAGE_RW[i]||{});giveItems(rw);toastItems(rw,'Stage '+(i+1)+' first clear');saveGame()}SC=null;SEL=Math.min(i+1,10);goStages();MODE='stages'}
 function drawScene(){if(!SC){goStages();return}const n=SC.node;cover(bgCanvas(SC.bg));
  const lining=SC.i>=7&&SC.i<=9;if(lining){c.fillStyle='rgba(120,140,170,.08)';c.fillRect(0,0,1280,720)}
@@ -599,6 +631,7 @@ function resultShow(){if(!RES){RES={t:TNOW,rw:null};const win=result==='VICTORY'
 function drawHubContent(){if(MODE==='menu')drawMenu();else if(MODE==='settings')drawSettings();else if(MODE==='chars')drawChars();else if(MODE==='char')drawChar();else if(MODE==='storage')drawStorage();else if(MODE==='loom')drawLoom();else if(MODE==='drive')drawDrive();else if(MODE==='idsel')drawIdSel();else if(MODE==='theater')drawTheater()}
 function drawScreens(){c=MC;c.setTransform(R,0,0,R,0,0);BTNS=[];TNOW=(performance.now()-T0)/1000;
  if(MODE==='boot'){c.fillStyle='#0c0606';c.fillRect(0,0,1280,720);c.fillStyle='#f4ead6';c.font=`28px ${FONT}`;c.textAlign='center';c.fillText('Loading…',640,360)}
+ else if(MODE==='splash')drawSplash();
  else if(MODE==='title')drawTitle();else if(isHub())drawHub(drawHubContent);else if(MODE==='stages')drawStages();else if(MODE==='settings')drawSettings();else if(MODE==='scene')drawScene();else if(MODE==='farm')drawFarm();else if(MODE==='weave')drawWeave();else if(MODE==='char')drawChar();else if(MODE==='idsel')drawIdSel();
  bgmTick(CHRET&&(MODE==='char'||MODE==='idsel')?'battle':MODE)
  drawToast();drawTrans()}

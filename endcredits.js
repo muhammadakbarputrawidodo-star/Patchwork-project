@@ -5,7 +5,8 @@
 // the zoom-out and the song keep going to the end, then everything fades to black and onDone() runs.
 // SKIP (top left) shows from cfg.skipAfter for 10 s, then again for 4 s after any tap. Esc also skips.
 // One config object per chapter: see CREDITS_CH1 below and docs/designs/end_credits.md.
-// NOT in build_g3.py yet (preview only: tools/build_endcredits_preview.py).
+// In the game: build_g3.py loads it after cutscene_ossian.js; g3_story.js calls it after Stage 11 (creditsGate).
+// Standalone preview: tools/build_endcredits_preview.py.
 // Test hooks while running: window.__EC.seek(t), .freeze(true|false), .state(), .skip().
 const ENDCRED=(function(){
  const FONT="'Oswald','Arial Narrow',sans-serif",W=1280,H=720;
@@ -137,11 +138,12 @@ const ENDCRED=(function(){
   function onTap(e){e.stopPropagation();e.preventDefault();const r=CV.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
    if(S.waiting){start();return}
    if(S.skipOn&&x<160&&y<84)skip();else S.tapAt=performance.now()/1000}
-  function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();skip()}}
+  function onKey(e){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();skip()}}   // keys never reach the game underneath
   CV.addEventListener('pointerup',onTap);['pointerdown','pointermove','click','wheel'].forEach(ev=>CV.addEventListener(ev,e=>e.stopPropagation()));
   addEventListener('keydown',onKey,true);
   window.__EC={seek:v=>{S.t=v;try{au.currentTime=v}catch(e){}},freeze:f=>{S.frozen=!!f;if(f)au.pause();else start()},
-   state:()=>({t:+S.t.toFixed(2),panel:+S.panelA.toFixed(2),waiting:S.waiting,done:S.done,line:(cfg.lyrics.find(q=>S.t>=q[0]&&S.t<q[1])||[])[2]||null}),skip};
+   state:()=>({t:+S.t.toFixed(2),panel:+S.panelA.toFixed(2),waiting:S.waiting,done:S.done,line:(cfg.lyrics.find(q=>S.t>=q[0]&&S.t<q[1])||[])[2]||null,
+    art:S.art.naturalWidth||0,audio:{ok:audioOK,ready:au.readyState,dur:+(au.duration||0).toFixed(1),src:(au.currentSrc||'').split('/').pop()}}),skip};
   function step(now){if(S.done)return;const dt=Math.min(.1,(now-last)/1000);last=now;
    if(!S.frozen&&!S.waiting){
     // follow the song clock while it plays (keeps the lyrics in sync); otherwise run on the frame clock
@@ -156,8 +158,8 @@ function playEndCredits(cfg,onDone){ENDCRED.play(cfg,onDone)}
 // ===== Chapter 1 · Strings at Dusk =====
 // All times are seconds of the song. Names in [BRACKETS] are placeholders the owner still has to fill in.
 const CREDITS_CH1={
- art:{src:'art/credits_ch1.jpg',w:2576,h:1398},   // owner's painting (repo: art_credits_ch1.jpg)
- song:['credits_ch1.m4a','credits_ch1.mp3'],      // "Crossing the Dawn" (새벽을 건너), 269.56 s
+ art:{src:'art_credits_ch1.jpg',w:2576,h:1398},   // owner's painting (dist build rewrites this to art/credits_ch1.jpg)
+ song:['credits_ch1.mp3'],                         // "Crossing the Dawn" (새벽을 건너), 269.56 s (source: credits_ch1.m4a)
  volume:.9,audioOffset:0,
  // camera: at t0 the box (Hook-Hand Garrick + Pip, source pixels) is centred at canvas point `at`, `fill` px tall;
  // eased zoom-out to the whole painting by t1
