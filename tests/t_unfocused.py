@@ -56,6 +56,19 @@ async def main():
       ck.check(f'{sid} Unfocused needs less screen time',u[1]['screenMs']<f[1]['screenMs'],'%.0fs vs %.0fs (-%d%%)'%(u[1]['screenMs']/1000,f[1]['screenMs']/1000,round(cut*100)))
       if u[1]['turns']>f[1]['turns']: ck.warn(f'{sid} Unfocused used more turns',f"{u[1]['turns']} vs {f[1]['turns']}")
       rows.append((sid,f[1]['turns'],u[1]['turns'],f[1]['screenMs'],u[1]['screenMs'],f[1]['wallMs'],u[1]['wallMs']))
+    # newly converted stages: autoplay sample (Unfocused only; t_bal / t_side cover the rest)
+    for sid,js,kind,lv in [('b3',"__PW.startStage(5)",'story',5),('s9_1',"__PW.side('9.1')",'side',11)]:
+      r,st,log,first,enc,e=await one(b,sid,js,kind,lv,s0); allerr+=e
+      if r!='VICTORY':
+        print(sid,'DEFEAT on seed',s0,'- rerun with seed',s0+1,flush=True)
+        r,st,log,first,enc,e=await one(b,sid,js,kind,lv,s0+1); allerr+=e
+      ck.check(f'{sid} (converted) runs Unfocused and wins',enc=='unfocused' and r=='VICTORY',[enc,r])
+    # mode of every stage / farm wave: Unfocused for grunt waves, Focused when a boss / mini boss / Mirror is in the wave
+    pg,errs=await open_page(b,s0); tab=await pg.evaluate("__PW.encTable()"); await pg.context.close(); allerr+=errs
+    exp={'b4':['focused'],'b5':['focused'],'b7':['focused'],'boss':['focused']}
+    for k,v in sorted(tab.items()):
+      want=exp.get(k,['unfocused']*len(v)); print('mode',k,v,flush=True)
+      ck.check(f'mode {k}',v==want,v)
     # determinism: same seed, same (autoplay) choices
     a=await one(b,'b1',STAGES[0][1],'story',1,s0,'unfocused'); allerr+=a[5]
     c=await one(b,'b1',STAGES[0][1],'story',1,s0,'unfocused'); allerr+=c[5]

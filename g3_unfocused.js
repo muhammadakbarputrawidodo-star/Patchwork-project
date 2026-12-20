@@ -7,10 +7,12 @@ let ENC='focused',FORCEENC=null,TUTDEMO=0,MONT=null,BATCHLOG=[],UDEF=new Map(),U
 const USTATS={turns:0,taps:0,actions:0,t0:0,end:0,ms0:0,ms1:0};
 const UDEP={bd:0,ps:1,wm:2};
 // ---- mode ----
+// Mode is derived per wave: Unfocused unless the wave has a boss / mini boss (or a Mirror). Stage override: enc:'focused'.
+function encForFoes(kinds,bc){if(kinds.some(k=>{const d=EDEF[k];return !d||d.boss||d.miniBoss||d.mirror}))return 'focused';
+ if(FORCEENC&&bc&&FORCEENC.id===bc.id)return FORCEENC.mode;
+ if(bc&&bc.enc==='focused')return 'focused';return 'unfocused'}
 function encFor(){if(TUT||TUTDEMO||typeof BCUR==='undefined'||!BCUR)return 'focused';
- if(alive('enemy').some(e=>isBossLike(e)||(EDEF[e.kind]&&EDEF[e.kind].mirror)))return 'focused';// mini bosses / boss / Mirrors stay Focused
- if(FORCEENC&&FORCEENC.id===BCUR.id)return FORCEENC.mode;
- if(BCUR.enc!=='unfocused')return 'focused';
+ const m=encForFoes(alive('enemy').map(e=>e.kind),BCUR);if(m!=='unfocused')return m;
  // first-time players get the drag tutorial on b1: that fight stays Focused
  if(!BCUR.farm&&!BCUR.sideId&&(SAVE.tut||0)<TUTV&&!(typeof navigator!=='undefined'&&navigator.webdriver)&&!CUTSKIP)return 'focused';
  return 'unfocused'}
@@ -212,5 +214,6 @@ function uHooks(){const P=window.__PW;
  P.tapCard=(col,i)=>{const d=DASH[col];if(!d||!d.sl)return 0;UCHAIN={from:'card',sl:d.sl,i,was:d.sl.ci,def:d.sl.def};uLink(d.sl,i);uUp(null,0);return 1};
  Object.defineProperty(P,'dash',{get:()=>DASH.map(q=>({x:q.x,u:q.u.key,i:q.sl?q.sl.i:-1,ci:q.sl?q.sl.ci:-1,opts:q.sl?q.sl.opts:[]}))});
  P.orb=()=>uOrb();P.optY=OPTY;P.farmWaves=()=>FARM[0].tiers.concat(FARMT[0].tiers).map(t=>t.waves);
- P.encCheck=()=>['garrick','usher','m_bd','m_ps','m_wm','ossian'].every(k=>EDEF[k].boss||EDEF[k].miniBoss)&&['b4','b5','b7','boss'].every(id=>BTL[id].enc!=='unfocused');
+ P.encCheck=()=>['garrick','usher','m_bd','m_ps','m_wm','ossian'].every(k=>EDEF[k].boss||EDEF[k].miniBoss);
+ P.encTable=()=>{const o={};for(const id in BTL)o[id]=[encForFoes(BTL[id].foes,BTL[id])];for(const t of FARM[0].tiers.concat(FARMT[0].tiers))o[t.id]=t.waves.map(w=>encForFoes(w,t));return o};
  P.mont=()=>MONT?(MONT.s3?'s3':'mont'):null}

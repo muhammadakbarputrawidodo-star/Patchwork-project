@@ -110,9 +110,9 @@ const BTL={
  s3_1:{lv:2,n:'Back-Alley Ambush',bg:'08_pawn_street',foes:['rowdy','brat2','rowdy','brat2','rowdy'],eslots:1},
  s5_1:{lv:4,n:'Lantern Wake',bg:'09_canal',foes:['drowned','shade','drowned','shade','drowned'],eslots:1},
  s7_1:{lv:8,n:'Rat Reinforcements',bg:'10_keepsake_front',foes:['rowdy','brat2','rowdy','brat2','rowdy'],eslots:1},
- s7_2:{lv:8,n:'Low Tide',bg:'09_canal',foes:['shade','drowned','shade','drowned','shade'],eslots:1,enc:'unfocused'},
+ s7_2:{lv:8,n:'Low Tide',bg:'09_canal',foes:['shade','drowned','shade','drowned','shade'],eslots:1},
  s9_1:{lv:11,n:'Standing Room Only',bg:'12_lining_street',foes:['shade','echo','shade','echo','shade'],eslots:1},
- b1:{n:'Street Toll',lv:1,bg:'08_pawn_street',foes:['rowdy','brat','rowdy'],enc:'unfocused'},
+ b1:{n:'Street Toll',lv:1,bg:'08_pawn_street',foes:['rowdy','brat','rowdy']},
  b2:{lv:3,n:'The Ones Who Sold',bg:'09_canal',foes:['drowned','shade','drowned']},
  b3:{lv:5,n:'Something in the Canal',bg:'09_canal',foes:['tide','drowned','drowned']},
  b4:{lv:7,n:'Doormen of Keepsake & Co.',bg:'10_keepsake_front',foes:['garrick','rowdy','rowdy']},
@@ -130,13 +130,13 @@ EDEF.brat2=Object.assign({},EDEF.brat,{n:'Slingshot Brat',lore:'Another Low Quay
 function eHpAt(k,lv){const d=EDEF[k];return Math.max(10,Math.round(d.hpB+d.hpG*lv))}
 // EXP farm: every run is one battle of 2 waves. Farm = regular grunts only (Unfocused); mini bosses and the Mirrors stay in story fights.
 const FARM=[{ch:1,n:'Chapter 1 · Low Quay',tiers:[
-  {id:'f1',n:'Back-Alley Toll',lv:4,need:3,waves:[['rowdy','brat','rowdy'],['drowned','shade','drowned']],bg:'08_pawn_street',rw:{t1:5},enc:'unfocused'},
-  {id:'f2',n:'Canal Night Shift',lv:9,need:6,waves:[['shade','drowned','shade'],['rowdy','brat','rowdy','brat2','rowdy']],bg:'09_canal',rw:{t1:4,t2:2},enc:'unfocused'},
-  {id:'f3',n:'Lining Rehearsal',lv:11,need:9,waves:[['shade','drowned','shade','drowned','shade'],['rowdy','brat','rowdy','brat2','rowdy']],bg:'12_lining_street',rw:{t2:4,t3:1},bonus:{k:'t3',p:.15},enc:'unfocused'}]},
+  {id:'f1',n:'Back-Alley Toll',lv:4,need:3,waves:[['rowdy','brat','rowdy'],['drowned','shade','drowned']],bg:'08_pawn_street',rw:{t1:5}},
+  {id:'f2',n:'Canal Night Shift',lv:9,need:6,waves:[['shade','drowned','shade'],['rowdy','brat','rowdy','brat2','rowdy']],bg:'09_canal',rw:{t1:4,t2:2}},
+  {id:'f3',n:'Lining Rehearsal',lv:11,need:9,waves:[['shade','drowned','shade','drowned','shade'],['rowdy','brat','rowdy','brat2','rowdy']],bg:'12_lining_street',rw:{t2:4,t3:1},bonus:{k:'t3',p:.15}}]},
  {ch:2,n:'Chapter 2 · ???',tiers:[],soon:1},{ch:3,n:'Chapter 3 · ???',tiers:[],soon:1}];
 // Thimble farm: same rules as the EXP farm, pays Silver Thimbles
 const FARMT=[{ch:1,n:'Chapter 1 · Low Quay',tiers:[
-  {id:'tf1',n:"Pawnbroker's Back Room",lv:6,need:3,waves:[['brat','rowdy','brat'],['shade','drowned','shade']],bg:'10_keepsake_front',rw:{thimble:60},enc:'unfocused'}]},
+  {id:'tf1',n:"Pawnbroker's Back Room",lv:6,need:3,waves:[['brat','rowdy','brat'],['shade','drowned','shade']],bg:'10_keepsake_front',rw:{thimble:60}}]},
  {ch:2,n:'Chapter 2 · ???',tiers:[],soon:1},{ch:3,n:'Chapter 3 · ???',tiers:[],soon:1}];
 let BCUR=BTL.b1,LASTA=null,LASTBY={};
 // sprites: idle/attack canvases, portraits, skill plates
