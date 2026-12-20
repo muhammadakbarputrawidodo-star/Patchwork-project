@@ -7,3 +7,4 @@ __pycache__/
 !/icon-192.png
 !/icon-512.png
 tests/.last_*.log
+/previews/cg_refs/*.png
